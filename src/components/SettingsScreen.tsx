@@ -1,12 +1,5 @@
 import React, { useState } from 'react';
-import {
-  AlertTriangle,
-  ArrowLeft,
-  Check,
-  Gauge,
-  Smartphone,
-  Volume2,
-} from 'lucide-react';
+import { ArrowLeft, Check } from 'lucide-react';
 import { audio } from '../game/audio';
 import { haptics } from '../game/platform';
 import { JoystickSide, UserData } from '../game/types';
@@ -21,34 +14,35 @@ interface Props {
 const STICK_LAYOUTS: { id: JoystickSide; label: string; desc: string }[] = [
   {
     id: 'left',
-    label: 'Left stick · Right buttons',
-    desc: 'Flight stick on the left; Boost, Flare, Special & Brake arc on the right.',
+    label: 'Left stick',
+    desc: 'Flight stick on left; Boost, Flare, Special & Brake on right.',
   },
   {
     id: 'right',
-    label: 'Right stick · Left buttons',
-    desc: 'Mirrored cockpit: flight stick on the right; action buttons on the left.',
+    label: 'Right stick',
+    desc: 'Flight stick on right; Boost, Flare, Special & Brake on left.',
   },
 ];
 
-function CockpitDiagram({ side }: { side: JoystickSide }) {
+function CockpitDiagram({ side, active }: { side: JoystickSide; active: boolean }) {
   const stickX = side === 'left' ? 28 : 132;
-  const btnPrimaryX = side === 'left' ? 134 : 26;
-  const btnArcX = side === 'left' ? 114 : 46;
+  const btnPrimaryX = side === 'left' ? 132 : 28;
+  const btnArcX = side === 'left' ? 112 : 48;
+  const ink = active ? '#08080a' : '#f2efe9';
+  const sub = active ? '#08080a' : '#7d7a73';
   return (
     <svg
-      viewBox="0 0 160 48"
+      viewBox="0 0 160 44"
       aria-hidden="true"
-      className="w-full h-12 rounded-lg bg-void-light border border-white/10"
+      className={`w-full h-11 border ${
+        active ? 'border-[#08080a]/30 bg-[#e5e2dc]' : 'border-[#2e2e38] bg-[#08080a]'
+      }`}
     >
-      {/* Flight stick ring + knob */}
-      <circle cx={stickX} cy="26" r="13" fill="none" stroke="#38bdf8" strokeWidth="1.6" />
-      <circle cx={stickX} cy="26" r="4.5" fill="#7dd3fc" />
+      <circle cx={stickX} cy="22" r="12" fill="none" stroke={ink} strokeWidth="2" />
+      <rect x={stickX - 3} y="19" width="6" height="6" fill="#ff4d00" />
 
-      {/* Action cluster */}
-      <circle cx={btnPrimaryX} cy="28" r="8" fill="#1e3a5f" stroke="#38bdf8" strokeWidth="1.4" />
-      <circle cx={btnArcX} cy="30" r="5.5" fill="#3b2610" stroke="#f59e0b" strokeWidth="1.3" />
-      <circle cx={btnArcX + (side === 'left' ? 5 : -5)} cy="16" r="5" fill="#143326" stroke="#22c55e" strokeWidth="1.2" />
+      <rect x={btnPrimaryX - 7} y="16" width="14" height="14" fill="none" stroke={ink} strokeWidth="2" />
+      <rect x={btnArcX - 5} y="20" width="10" height="10" fill="none" stroke={sub} strokeWidth="1.5" />
     </svg>
   );
 }
@@ -66,11 +60,11 @@ function SliderField({
 }) {
   return (
     <div className="space-y-2">
-      <div className="flex justify-between text-xs">
-        <label htmlFor={id} className="text-ash font-medium">
+      <div className="flex justify-between text-xs font-mono">
+        <label htmlFor={id} className="text-ash">
           {label}
         </label>
-        <span className="text-sky-300 font-mono font-bold">{Math.round(value * 100)}%</span>
+        <span className="text-bone font-bold">{Math.round(value * 100)}%</span>
       </div>
       <input
         id={id}
@@ -100,14 +94,14 @@ export const SettingsScreen: React.FC<Props> = ({ userData, onUpdate, onReset, o
   const activeSideDesc = STICK_LAYOUTS.find((l) => l.id === activeSide)?.desc || '';
 
   return (
-    <div className="w-full h-full bg-void flex flex-col">
+    <div className="w-full h-full brutal-bg flex flex-col">
       {/* Header */}
-      <header className="safe-header bar-material flex items-center justify-between border-b border-white/10">
+      <header className="safe-header bar-material flex items-center justify-between border-b-2 border-[#2e2e38]">
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={onBack}
-            className="btn-ghost min-h-[44px] px-3.5 py-2 rounded-lg text-sm inline-flex items-center gap-1.5"
+            className="btn-ghost min-h-[44px] px-3.5 py-2 text-sm inline-flex items-center gap-2"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Back</span>
@@ -118,17 +112,14 @@ export const SettingsScreen: React.FC<Props> = ({ userData, onUpdate, onReset, o
         </div>
       </header>
 
-      <div className="safe-body flex-1 overflow-y-auto pt-4">
-        <div className="max-w-lg mx-auto space-y-4">
+      <div className="safe-body flex-1 overflow-y-auto pt-5">
+        <div className="max-w-lg mx-auto space-y-5">
           {/* Audio */}
-          <section aria-labelledby="audio-heading" className="panel rounded-xl p-4 sm:p-5 space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Volume2 className="w-4 h-4 text-sky-300" />
-                <h2 id="audio-heading" className="font-display text-base font-bold text-bone">
-                  Audio
-                </h2>
-              </div>
+          <section aria-labelledby="audio-heading" className="panel p-4 space-y-4">
+            <div className="flex items-center justify-between border-b border-[#2e2e38] pb-2.5">
+              <h2 id="audio-heading" className="font-display text-base font-bold text-bone">
+                Audio
+              </h2>
               <button
                 type="button"
                 onClick={() => {
@@ -136,9 +127,9 @@ export const SettingsScreen: React.FC<Props> = ({ userData, onUpdate, onReset, o
                   audio.uiClick();
                   haptics.ui();
                 }}
-                className="btn-ghost min-h-[40px] text-xs px-3 py-1.5 rounded-lg"
+                className="btn-ghost min-h-[38px] text-xs px-3 py-1"
               >
-                Play test tone
+                Test tone
               </button>
             </div>
 
@@ -150,67 +141,58 @@ export const SettingsScreen: React.FC<Props> = ({ userData, onUpdate, onReset, o
             />
             <SliderField
               id="music-volume"
-              label="Background music"
+              label="Music"
               value={userData.settings.musicVolume}
               onChange={(v) => set({ musicVolume: v })}
             />
           </section>
 
-          {/* Cockpit Layout & Haptics */}
-          <section aria-labelledby="cockpit-heading" className="panel rounded-xl p-4 sm:p-5 space-y-4">
-            <div className="space-y-3">
-              <div className="flex items-center gap-2">
-                <Smartphone className="w-4 h-4 text-amber-300" />
-                <h2 id="cockpit-heading" className="font-display text-base font-bold text-bone">
-                  Touch cockpit
-                </h2>
-              </div>
+          {/* Touch Cockpit & Haptics */}
+          <section aria-labelledby="cockpit-heading" className="panel p-4 space-y-4">
+            <h2 id="cockpit-heading" className="font-display text-base font-bold text-bone border-b border-[#2e2e38] pb-2.5">
+              Touch cockpit
+            </h2>
 
-              <div
-                role="radiogroup"
-                aria-labelledby="cockpit-heading"
-                className="grid sm:grid-cols-2 gap-3"
-              >
-                {STICK_LAYOUTS.map((layout) => {
-                  const isActive = activeSide === layout.id;
-                  return (
-                    <button
-                      key={layout.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={isActive}
-                      onClick={() => {
-                        set({ joystickSide: layout.id });
-                        audio.uiClick();
-                        haptics.ui();
-                      }}
-                      className={`min-h-[44px] p-3 rounded-xl text-left border cursor-pointer space-y-2 ${
-                        isActive
-                          ? 'bg-[#132036] border-sky-400'
-                          : 'panel-subtle panel-hover'
-                      }`}
-                    >
-                      <CockpitDiagram side={layout.id} />
-                      <div className="flex items-center justify-between gap-1.5">
-                        <span className="font-display text-xs font-bold text-bone">
-                          {layout.label}
-                        </span>
-                        {isActive && <Check className="w-3.5 h-3.5 text-sky-300 flex-shrink-0" />}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <p className="text-xs text-fog">{activeSideDesc}</p>
+            <div
+              role="radiogroup"
+              aria-labelledby="cockpit-heading"
+              className="grid grid-cols-2 bg-[#2e2e38] border-2 border-[#2e2e38] gap-[2px]"
+            >
+              {STICK_LAYOUTS.map((layout) => {
+                const isActive = activeSide === layout.id;
+                return (
+                  <button
+                    key={layout.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={isActive}
+                    onClick={() => {
+                      set({ joystickSide: layout.id });
+                      audio.uiClick();
+                      haptics.ui();
+                    }}
+                    className={`min-h-[44px] p-3 text-left cursor-pointer space-y-2 transition-colors ${
+                      isActive
+                        ? 'bg-[#f2efe9] text-[#08080a]'
+                        : 'bg-[#0e0e12] text-bone hover:bg-[#16161d]'
+                    }`}
+                  >
+                    <CockpitDiagram side={layout.id} active={isActive} />
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="font-display text-sm font-bold">{layout.label}</span>
+                      {isActive && <Check className="w-3.5 h-3.5 stroke-[2.5]" />}
+                    </div>
+                  </button>
+                );
+              })}
             </div>
 
-            <div className="section-line" />
+            <p className="text-xs text-fog">{activeSideDesc}</p>
 
-            <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center justify-between gap-4 pt-3 border-t border-[#2e2e38]">
               <div>
                 <div className="font-display text-sm font-bold text-bone">Haptic vibration</div>
-                <div className="text-xs text-fog">Feedback on hits, flares, and missile chains.</div>
+                <div className="text-xs text-fog">Feedback on hits, flares, and chains</div>
               </div>
               <button
                 type="button"
@@ -222,9 +204,9 @@ export const SettingsScreen: React.FC<Props> = ({ userData, onUpdate, onReset, o
                   audio.uiClick();
                   if (next) haptics.ui();
                 }}
-                className={`min-h-[44px] px-4 py-2 rounded-lg font-display text-xs font-bold cursor-pointer ${
+                className={`min-h-[44px] min-w-[72px] px-4 py-2 font-mono text-xs font-bold cursor-pointer ${
                   userData.settings.haptics
-                    ? 'badge badge-ok text-xs px-4 py-2'
+                    ? 'bg-[#f2efe9] text-[#08080a] border-2 border-[#f2efe9]'
                     : 'btn-ghost'
                 }`}
               >
@@ -233,19 +215,16 @@ export const SettingsScreen: React.FC<Props> = ({ userData, onUpdate, onReset, o
             </div>
           </section>
 
-          {/* Visual Quality */}
-          <section aria-labelledby="quality-heading" className="panel rounded-xl p-4 sm:p-5 space-y-3">
-            <div className="flex items-center gap-2">
-              <Gauge className="w-4 h-4 text-emerald-300" />
-              <h2 id="quality-heading" className="font-display text-base font-bold text-bone">
-                Graphics quality
-              </h2>
-            </div>
+          {/* Graphics Quality */}
+          <section aria-labelledby="quality-heading" className="panel p-4 space-y-3">
+            <h2 id="quality-heading" className="font-display text-base font-bold text-bone border-b border-[#2e2e38] pb-2.5">
+              Graphics
+            </h2>
 
             <div
               role="radiogroup"
               aria-labelledby="quality-heading"
-              className="grid grid-cols-2 gap-2.5"
+              className="grid grid-cols-2 bg-[#2e2e38] border-2 border-[#2e2e38] gap-[2px]"
             >
               {(['high', 'low'] as const).map((q) => {
                 const isActive = userData.settings.quality === q;
@@ -260,40 +239,34 @@ export const SettingsScreen: React.FC<Props> = ({ userData, onUpdate, onReset, o
                       audio.uiClick();
                       haptics.ui();
                     }}
-                    className={`min-h-[44px] py-2.5 px-4 rounded-xl font-display text-sm font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer ${
+                    className={`min-h-[44px] py-2.5 px-4 font-display text-sm font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
                       isActive
-                        ? 'bg-[#132036] text-sky-200 border border-sky-400'
-                        : 'panel-subtle panel-hover text-ash'
+                        ? 'bg-[#f2efe9] text-[#08080a]'
+                        : 'bg-[#0e0e12] text-ash hover:bg-[#16161d]'
                     }`}
                   >
-                    {isActive && <Check className="w-3.5 h-3.5 text-sky-300" />}
-                    <span>{q === 'high' ? 'High' : 'Battery saver'}</span>
+                    {isActive && <Check className="w-3.5 h-3.5 stroke-[2.5]" />}
+                    <span>{q === 'high' ? 'High' : 'Low'}</span>
                   </button>
                 );
               })}
             </div>
-            <p className="text-xs text-fog">
-              Battery saver lowers particle density and rain effects on older phones.
-            </p>
           </section>
 
           {/* Save Data */}
-          <section aria-labelledby="save-heading" className="panel rounded-xl p-4 sm:p-5 border-red-500/30 space-y-3">
-            <div className="flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 text-red-400" />
-              <h2 id="save-heading" className="font-display text-base font-bold text-red-200">
-                Save data
-              </h2>
-            </div>
+          <section aria-labelledby="save-heading" className="panel p-4 border-red-500/60 space-y-3">
+            <h2 id="save-heading" className="font-display text-base font-bold text-red-300">
+              Save data
+            </h2>
             <p className="text-xs text-ash">
-              Erases coins, unlocked fighters, liveries, upgrades, and career records permanently.
+              Erases coins, unlocked fighters, liveries, upgrades, and records permanently.
             </p>
 
             {!confirmReset ? (
               <button
                 type="button"
                 onClick={() => setConfirmReset(true)}
-                className="btn-danger min-h-[44px] text-xs px-4 py-2.5 rounded-lg"
+                className="btn-danger min-h-[44px] text-xs px-4 py-2"
               >
                 Reset save data
               </button>
@@ -305,24 +278,20 @@ export const SettingsScreen: React.FC<Props> = ({ userData, onUpdate, onReset, o
                     setConfirmReset(false);
                     onReset();
                   }}
-                  className="btn-danger min-h-[44px] text-xs px-4 py-2.5 rounded-lg"
+                  className="btn-danger min-h-[44px] text-xs px-4 py-2"
                 >
                   Erase all progress
                 </button>
                 <button
                   type="button"
                   onClick={() => setConfirmReset(false)}
-                  className="btn-ghost min-h-[44px] text-xs px-4 py-2.5 rounded-lg"
+                  className="btn-ghost min-h-[44px] text-xs px-4 py-2"
                 >
                   Keep data
                 </button>
               </div>
             )}
           </section>
-
-          <footer className="text-xs text-fog leading-relaxed text-center pb-2">
-            <strong className="font-display text-ash">Akash Rakshak</strong> &mdash; Original arcade missile-evasion flight game inspired by Indian Air Force squadrons.
-          </footer>
         </div>
       </div>
     </div>

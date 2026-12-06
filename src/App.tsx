@@ -216,7 +216,7 @@ export default function App() {
 
   // ---------- render ----------
   return (
-    <div className="w-screen h-screen overflow-hidden bg-slate-950 text-white">
+    <div className="w-screen h-screen overflow-hidden bg-void text-bone">
       {screen === 'menu' && (
         <MenuScreen
           userData={userData}
@@ -293,7 +293,7 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] panel border-amber-400/50 text-amber-200 font-display font-bold text-sm px-5 py-2.5 rounded-lg toast-enter pointer-events-none"
+          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] panel-strong text-bone font-mono font-bold text-xs px-4 py-2.5 toast-enter pointer-events-none"
         >
           {toast}
         </div>

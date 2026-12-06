@@ -6,35 +6,35 @@
   --font-sans: 'Space Grotesk', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-  --color-void: #060911;
-  --color-void-light: #0b111e;
-  --color-steel: #0e1626;
-  --color-steel-light: #152036;
-  --color-slate-dark: #1b2840;
-  --color-slate-mid: #283956;
-  --color-ember: #ea580c;
-  --color-ember-glow: #fb923c;
-  --color-ice: #38bdf8;
-  --color-ice-glow: #7dd3fc;
-  --color-ash: #b4c2d8;
-  --color-fog: #8596b2;
-  --color-bone: #f1f5f9;
+  --color-void: #08080a;
+  --color-void-light: #101014;
+  --color-steel: #141419;
+  --color-steel-light: #1d1d24;
+  --color-slate-dark: #24242d;
+  --color-slate-mid: #2e2e38;
+  --color-ember: #ff4d00;
+  --color-ember-glow: #ff6a2b;
+  --color-ice: #f2efe9;
+  --color-ice-glow: #ffffff;
+  --color-ash: #b8b5ad;
+  --color-fog: #7d7a73;
+  --color-bone: #f2efe9;
   --color-amber-dim: #d98a2b;
-  --color-amber: #f59e0b;
-  --color-steel-blue: #3b5978;
+  --color-amber: #ff4d00;
+  --color-steel-blue: #3a3a46;
   --color-danger: #ef4444;
   --color-ok: #22c55e;
 }
 
 /* ---------- Motion ---------- */
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(6px); }
+  from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes jetFloat {
   0%, 100% { transform: translate3d(0, 0px, 0); }
-  50% { transform: translate3d(0, -4px, 0); }
+  50% { transform: translate3d(0, -3px, 0); }
 }
 
 @keyframes burnerFlicker {
@@ -52,7 +52,7 @@
 }
 
 .toast-enter {
-  animation: fadeIn 0.2s ease-out both;
+  animation: fadeIn 0.16s ease-out both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -71,12 +71,12 @@
 /* ---------- Root, Focus & Browser Surfaces ---------- */
 :root {
   color-scheme: dark;
-  accent-color: var(--color-ice);
+  accent-color: #ff4d00;
 }
 
 ::selection {
-  background: rgba(56, 189, 248, 0.28);
-  color: var(--color-bone);
+  background: #ff4d00;
+  color: #08080a;
 }
 
 html, body, #root {
@@ -96,7 +96,7 @@ html, body, #root {
 }
 
 .lucide {
-  stroke-width: 1.75;
+  stroke-width: 1.85;
 }
 
 .font-mono,
@@ -105,7 +105,7 @@ html, body, #root {
 }
 
 :where(button, a, summary, select, [tabindex]):focus-visible {
-  outline: 2px solid var(--color-ice);
+  outline: 2px solid #ff4d00;
   outline-offset: 2px;
 }
 
@@ -135,196 +135,208 @@ canvas {
   image-rendering: auto;
 }
 
-/* ---------- Avionics Surfaces (Opaque Content, Blur Only on Floating Bars/Modals) ---------- */
+/* ---------- Brutalist Surfaces & Exposed Grid ---------- */
+.brutal-bg {
+  background-color: #08080a;
+  background-image:
+    linear-gradient(to right, rgba(242, 239, 233, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(242, 239, 233, 0.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
 .bar-material {
-  background: rgba(9, 14, 26, 0.88);
-  backdrop-filter: blur(10px);
+  background: #08080a;
 }
 
 .panel {
-  background: #0d1524;
-  border: 1px solid rgba(118, 136, 166, 0.22);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+  background: #0e0e12;
+  border: 2px solid #2e2e38;
+}
+
+.panel-strong {
+  background: #0e0e12;
+  border: 2px solid #f2efe9;
+  box-shadow: 6px 6px 0px #000000;
 }
 
 .panel-subtle {
-  background: #0b1220;
-  border: 1px solid rgba(118, 136, 166, 0.16);
+  background: #0b0b0f;
+  border: 1.5px solid #262630;
 }
 
 .panel-hover {
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
 }
 
 @media (hover: hover) {
   .panel-hover:hover {
-    border-color: rgba(125, 211, 252, 0.42);
-    background: #121d32;
+    border-color: #f2efe9;
+    background: #15151c;
   }
 }
 
-/* Native Dialog */
+/* Native Brutalist Dialog */
 dialog.flight-dialog {
   margin: auto;
   padding: 0;
-  border: 1px solid rgba(118, 136, 166, 0.28);
-  border-radius: 1rem;
-  background: #0d1524;
+  border: 2px solid #f2efe9;
+  border-radius: 0;
+  background: #0e0e12;
   color: var(--color-bone);
-  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.65);
-  max-width: 36rem;
+  box-shadow: 8px 8px 0px #000000;
+  max-width: 34rem;
   width: calc(100% - 2rem);
 }
 
 dialog.flight-dialog::backdrop {
-  background: rgba(4, 7, 14, 0.78);
-  backdrop-filter: blur(6px);
+  background: rgba(4, 4, 6, 0.86);
 }
 
-/* ---------- Controls & Buttons ---------- */
+/* ---------- Brutalist Controls & Mechanical Buttons ---------- */
 .btn-launch {
   font-family: var(--font-display);
-  background: #ea580c;
-  border: 1px solid #fb923c;
-  color: #ffffff;
+  background: #ff4d00;
+  border: 2px solid #f2efe9;
+  border-radius: 0;
+  color: #08080a;
   font-weight: 700;
-  letter-spacing: 0.03em;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
-  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+  box-shadow: 4px 4px 0px #f2efe9;
+  transition: background-color 0.1s ease, transform 0.08s ease, box-shadow 0.08s ease;
   cursor: pointer;
 }
 @media (hover: hover) {
   .btn-launch:hover:not(:disabled) {
-    background: #f97316;
-    border-color: #fdba74;
+    background: #ff621f;
   }
 }
 .btn-launch:active:not(:disabled) {
-  transform: scale(0.985);
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0px #f2efe9;
 }
 
 .btn-primary {
   font-family: var(--font-display);
-  background: rgba(245, 158, 11, 0.18);
-  border: 1px solid rgba(245, 158, 11, 0.5);
-  color: #fcd34d;
+  background: #ff4d00;
+  border: 2px solid #ff4d00;
+  border-radius: 0;
+  color: #08080a;
   font-weight: 700;
-  letter-spacing: 0.02em;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+  transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.08s ease;
   cursor: pointer;
 }
 @media (hover: hover) {
   .btn-primary:hover:not(:disabled) {
-    border-color: #fbbf24;
-    background: rgba(245, 158, 11, 0.28);
-    color: #fef3c7;
+    background: #ff6a2b;
+    border-color: #f2efe9;
   }
 }
 .btn-primary:active:not(:disabled) {
-  transform: scale(0.98);
+  transform: translate(1px, 1px);
 }
 
 .btn-action {
   font-family: var(--font-display);
-  background: #132036;
-  border: 1px solid rgba(56, 189, 248, 0.34);
-  color: #bae6fd;
+  background: #0e0e12;
+  border: 2px solid #f2efe9;
+  border-radius: 0;
+  color: #f2efe9;
   font-weight: 700;
-  letter-spacing: 0.02em;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+  box-shadow: 3px 3px 0px #2e2e38;
+  transition: background-color 0.12s ease, color 0.12s ease, transform 0.08s ease, box-shadow 0.08s ease;
   cursor: pointer;
 }
 @media (hover: hover) {
   .btn-action:hover:not(:disabled) {
-    border-color: rgba(125, 211, 252, 0.65);
-    background: #192b47;
-    color: #f0f9ff;
+    background: #f2efe9;
+    color: #08080a;
   }
 }
 .btn-action:active:not(:disabled) {
-  transform: scale(0.98);
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px #2e2e38;
 }
 
 .btn-ghost {
   font-family: var(--font-display);
-  background: #10192b;
-  border: 1px solid rgba(118, 136, 166, 0.26);
+  background: #0e0e12;
+  border: 2px solid #2e2e38;
+  border-radius: 0;
   color: var(--color-ash);
-  font-weight: 600;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+  font-weight: 700;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease, transform 0.08s ease;
   cursor: pointer;
 }
 @media (hover: hover) {
   .btn-ghost:hover:not(:disabled) {
-    background: #18253d;
-    border-color: rgba(148, 163, 184, 0.48);
+    background: #17171f;
+    border-color: #f2efe9;
     color: var(--color-bone);
   }
 }
 .btn-ghost:active:not(:disabled) {
-  transform: scale(0.98);
+  transform: translate(1px, 1px);
 }
 
 .btn-danger {
   font-family: var(--font-display);
-  background: #2f1116;
-  border: 1px solid rgba(239, 68, 68, 0.42);
+  background: #1a0909;
+  border: 2px solid #ef4444;
+  border-radius: 0;
   color: #fecaca;
   font-weight: 700;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+  transition: background-color 0.12s ease, color 0.12s ease, transform 0.08s ease;
   cursor: pointer;
 }
 @media (hover: hover) {
   .btn-danger:hover:not(:disabled) {
-    border-color: rgba(248, 113, 113, 0.72);
-    background: #3f161d;
-    color: #fee2e2;
+    background: #ef4444;
+    color: #08080a;
   }
 }
 .btn-danger:active:not(:disabled) {
-  transform: scale(0.98);
+  transform: translate(1px, 1px);
 }
 
 .stat-bar-bg {
-  background: #080d18;
-  border: 1px solid rgba(118, 136, 166, 0.2);
+  background: #08080a;
+  border: 1px solid #2e2e38;
 }
 
 .section-line {
-  height: 1px;
-  background: rgba(118, 136, 166, 0.2);
+  height: 2px;
+  background: #2e2e38;
 }
 
-/* Range slider with visible keyboard focus */
+/* Brutalist Rectangular Fader Slider */
 input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
-  height: 6px;
-  border-radius: 9999px;
-  background: #1b2840;
-  border: 1px solid rgba(118, 136, 166, 0.28);
+  height: 8px;
+  border-radius: 0;
+  background: #141419;
+  border: 1.5px solid #2e2e38;
   cursor: pointer;
 }
 input[type="range"]:focus-visible {
-  outline: 2px solid var(--color-ice);
+  outline: 2px solid #ff4d00;
   outline-offset: 4px;
 }
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--color-ice);
-  border: 2px solid var(--color-bone);
+  width: 14px;
+  height: 22px;
+  border-radius: 0;
+  background: #ff4d00;
+  border: 2px solid #f2efe9;
   cursor: pointer;
 }
 input[type="range"]::-moz-range-thumb {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--color-ice);
-  border: 2px solid var(--color-bone);
+  width: 14px;
+  height: 22px;
+  border-radius: 0;
+  background: #ff4d00;
+  border: 2px solid #f2efe9;
   cursor: pointer;
 }
 
@@ -334,73 +346,72 @@ input[type="range"]::-moz-range-thumb {
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #060911;
+  background: #08080a;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(118, 136, 166, 0.35);
-  border-radius: 9999px;
+  background: #2e2e38;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(56, 189, 248, 0.55);
+  background: #ff4d00;
 }
 
-/* Touch-safe icon button (44x44px floor) */
+/* Square 44x44px Brutalist Icon Trigger */
 .icon-btn {
   min-width: 44px;
   min-height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 0.625rem;
-  background: #10192b;
-  border: 1px solid rgba(118, 136, 166, 0.26);
-  color: var(--color-ash);
-  font-family: var(--font-display);
-  font-size: 14px;
+  border-radius: 0;
+  background: #0e0e12;
+  border: 2px solid #2e2e38;
+  color: var(--color-bone);
+  font-family: var(--font-mono);
+  font-size: 13px;
   font-weight: 700;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease, transform 0.08s ease;
   cursor: pointer;
 }
 @media (hover: hover) {
   .icon-btn:hover {
-    background: #18253d;
-    border-color: rgba(125, 211, 252, 0.48);
-    color: var(--color-bone);
+    background: #f2efe9;
+    border-color: #f2efe9;
+    color: #08080a;
   }
 }
 .icon-btn:active {
-  transform: scale(0.96);
+  transform: translate(1px, 1px);
 }
 
-/* Status chip */
+/* Sharp Rectangular Brutalist Tags */
 .badge {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 3px 9px;
-  border-radius: 0.375rem;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 0;
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 700;
   line-height: 1.3;
 }
 .badge-amber {
-  background: rgba(245, 158, 11, 0.16);
-  color: #fcd34d;
-  border: 1px solid rgba(245, 158, 11, 0.36);
+  background: #ff4d00;
+  color: #08080a;
+  border: 1px solid #ff4d00;
 }
 .badge-ice {
-  background: rgba(56, 189, 248, 0.15);
-  color: #bae6fd;
-  border: 1px solid rgba(56, 189, 248, 0.32);
+  background: #f2efe9;
+  color: #08080a;
+  border: 1px solid #f2efe9;
 }
 .badge-danger {
-  background: rgba(239, 68, 68, 0.16);
+  background: rgba(239, 68, 68, 0.18);
   color: #fecaca;
-  border: 1px solid rgba(239, 68, 68, 0.34);
+  border: 1px solid #ef4444;
 }
 .badge-ok {
-  background: rgba(34, 197, 94, 0.16);
+  background: rgba(34, 197, 94, 0.18);
   color: #86efac;
-  border: 1px solid rgba(34, 197, 94, 0.34);
+  border: 1px solid #22c55e;
 }

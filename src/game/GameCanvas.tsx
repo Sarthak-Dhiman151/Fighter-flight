@@ -305,7 +305,7 @@ export const GameCanvas: React.FC<Props> = ({ mode, userData, paused, onGameOver
       : Math.max(0, Math.min(1, 1 - hud.flareCooldownLeft / hud.flareCooldown));
 
   const boostRatio = hud ? Math.max(0, Math.min(1, hud.boost / Math.max(1, hud.maxBoost))) : 1;
-  const boostStroke = boostRatio < 0.25 ? '#ff4d4d' : boostRatio < 0.5 ? '#ffb347' : '#5ac8fa';
+  const boostStroke = boostRatio < 0.25 ? '#ef4444' : boostRatio < 0.5 ? '#ff4d00' : '#f2efe9';
 
   const boostCircumference = 2 * Math.PI * 36;
   const medCircumference = 2 * Math.PI * 28;
@@ -354,12 +354,12 @@ export const GameCanvas: React.FC<Props> = ({ mode, userData, paused, onGameOver
           right: 'calc(0.75rem + env(safe-area-inset-right, 0px))',
           touchAction: 'none',
         }}
-        className="absolute z-30 w-11 h-11 rounded-lg bg-void/85 border border-steel-blue/40 text-bone/90 active:scale-95 transition-transform flex items-center justify-center shadow-lg"
+        className="absolute z-30 w-11 h-11 bg-[#08080a]/90 border-2 border-[#f2efe9]/60 text-bone active:translate-x-[1px] active:translate-y-[1px] transition-transform flex items-center justify-center"
         aria-label="Pause"
       >
         <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
-          <rect x="6" y="5" width="4" height="14" rx="1" />
-          <rect x="14" y="5" width="4" height="14" rx="1" />
+          <rect x="6" y="5" width="4" height="14" />
+          <rect x="14" y="5" width="4" height="14" />
         </svg>
       </button>
 
@@ -385,9 +385,9 @@ export const GameCanvas: React.FC<Props> = ({ mode, userData, paused, onGameOver
                   cx="68"
                   cy="68"
                   r="64"
-                  fill="rgba(8, 12, 22, 0.66)"
-                  stroke={stick.active ? 'rgba(110, 160, 212, 0.65)' : 'rgba(90, 138, 191, 0.28)'}
-                  strokeWidth="1.8"
+                  fill="rgba(8, 8, 10, 0.78)"
+                  stroke={stick.active ? '#f2efe9' : 'rgba(242, 239, 233, 0.32)'}
+                  strokeWidth="2"
                 />
                 {/* Inner deadzone / guide ring */}
                 <circle
@@ -395,27 +395,27 @@ export const GameCanvas: React.FC<Props> = ({ mode, userData, paused, onGameOver
                   cy="68"
                   r="44"
                   fill="none"
-                  stroke="rgba(90, 138, 191, 0.14)"
+                  stroke="rgba(242, 239, 233, 0.16)"
                   strokeWidth="1"
                   strokeDasharray="3 4"
                 />
                 {/* Subtle HUD crosshair */}
-                <line x1="68" y1="16" x2="68" y2="30" stroke="rgba(154,154,176,0.22)" strokeWidth="1.2" />
-                <line x1="68" y1="106" x2="68" y2="120" stroke="rgba(154,154,176,0.22)" strokeWidth="1.2" />
-                <line x1="16" y1="68" x2="30" y2="68" stroke="rgba(154,154,176,0.22)" strokeWidth="1.2" />
-                <line x1="106" y1="68" x2="120" y2="68" stroke="rgba(154,154,176,0.22)" strokeWidth="1.2" />
+                <line x1="68" y1="16" x2="68" y2="30" stroke="rgba(242,239,233,0.22)" strokeWidth="1.2" />
+                <line x1="68" y1="106" x2="68" y2="120" stroke="rgba(242,239,233,0.22)" strokeWidth="1.2" />
+                <line x1="16" y1="68" x2="30" y2="68" stroke="rgba(242,239,233,0.22)" strokeWidth="1.2" />
+                <line x1="106" y1="68" x2="120" y2="68" stroke="rgba(242,239,233,0.22)" strokeWidth="1.2" />
 
                 {/* Diagonal 45° compass ticks */}
-                <line x1="27" y1="27" x2="32" y2="32" stroke="rgba(154,154,176,0.18)" strokeWidth="1.2" />
-                <line x1="109" y1="27" x2="104" y2="32" stroke="rgba(154,154,176,0.18)" strokeWidth="1.2" />
-                <line x1="27" y1="109" x2="32" y2="104" stroke="rgba(154,154,176,0.18)" strokeWidth="1.2" />
-                <line x1="109" y1="109" x2="104" y2="104" stroke="rgba(154,154,176,0.18)" strokeWidth="1.2" />
+                <line x1="27" y1="27" x2="32" y2="32" stroke="rgba(242,239,233,0.18)" strokeWidth="1.2" />
+                <line x1="109" y1="27" x2="104" y2="32" stroke="rgba(242,239,233,0.18)" strokeWidth="1.2" />
+                <line x1="27" y1="109" x2="32" y2="104" stroke="rgba(242,239,233,0.18)" strokeWidth="1.2" />
+                <line x1="109" y1="109" x2="104" y2="104" stroke="rgba(242,239,233,0.18)" strokeWidth="1.2" />
 
                 {/* Cardinal directional chevrons */}
-                <path d="M68 8 L64 14 L72 14 Z" fill="rgba(110, 160, 212, 0.55)" />
-                <path d="M128 68 L122 64 L122 72 Z" fill="rgba(110, 160, 212, 0.4)" />
-                <path d="M68 128 L64 122 L72 122 Z" fill="rgba(110, 160, 212, 0.4)" />
-                <path d="M8 68 L14 64 L14 72 Z" fill="rgba(110, 160, 212, 0.4)" />
+                <path d="M68 8 L64 14 L72 14 Z" fill="rgba(242, 239, 233, 0.55)" />
+                <path d="M128 68 L122 64 L122 72 Z" fill="rgba(242, 239, 233, 0.4)" />
+                <path d="M68 128 L64 122 L72 122 Z" fill="rgba(242, 239, 233, 0.4)" />
+                <path d="M8 68 L14 64 L14 72 Z" fill="rgba(242, 239, 233, 0.4)" />
 
                 {/* Active heading indicator arc & vector line */}
                 {stick.active && stick.mag > 0.05 && (
@@ -424,9 +424,8 @@ export const GameCanvas: React.FC<Props> = ({ mode, userData, paused, onGameOver
                       <path
                         d="M 123.4 36 A 64 64 0 0 1 123.4 100"
                         fill="none"
-                        stroke="#6ea0d4"
-                        strokeWidth="3.2"
-                        strokeLinecap="round"
+                        stroke="#ff4d00"
+                        strokeWidth="3.5"
                       />
                     </g>
                     <line
@@ -434,9 +433,8 @@ export const GameCanvas: React.FC<Props> = ({ mode, userData, paused, onGameOver
                       y1="68"
                       x2={68 + stick.dx}
                       y2={68 + stick.dy}
-                      stroke="rgba(110, 160, 212, 0.55)"
+                      stroke="#ff4d00"
                       strokeWidth="2.2"
-                      strokeLinecap="round"
                     />
                   </>
                 )}
@@ -457,13 +455,12 @@ export const GameCanvas: React.FC<Props> = ({ mode, userData, paused, onGameOver
                 }}
                 className={`relative w-[54px] h-[54px] rounded-full flex items-center justify-center pointer-events-none shadow-lg ${
                   stick.active
-                    ? 'bg-steel-light border-2 border-ice-glow'
-                    : 'bg-steel border border-ice/50'
+                    ? 'bg-[#f2efe9] border-2 border-[#08080a]'
+                    : 'bg-[#141419] border-2 border-[#f2efe9]/65'
                 }`}
               >
                 <svg className="w-7 h-7" viewBox="0 0 28 28" aria-hidden="true">
-                  <circle cx="14" cy="14" r="12" fill="none" stroke="rgba(241,245,249,0.28)" strokeWidth="1.2" />
-                  <circle cx="14" cy="14" r="3.2" fill={stick.active ? '#f1f5f9' : '#38bdf8'} />
+                  <rect x="10.5" y="10.5" width="7" height="7" fill="#ff4d00" />
                 </svg>
               </div>
             </div>
@@ -480,32 +477,31 @@ export const GameCanvas: React.FC<Props> = ({ mode, userData, paused, onGameOver
             onLostPointerCapture={onBoostRelease}
             style={actionPos(1.15, 1.0)}
             className={`absolute z-20 w-[82px] h-[82px] rounded-full flex flex-col items-center justify-center transition-transform duration-75 shadow-lg ${
-              boostActive ? 'scale-95 bg-[#162d4a]' : 'bg-void/85'
+              boostActive ? 'scale-95 bg-[#ff4d00] text-[#08080a]' : 'bg-[#08080a]/88 text-bone'
             }`}
             aria-label="Afterburner Boost"
           >
             <svg className="absolute inset-0 w-full h-full -rotate-90 pointer-events-none" viewBox="0 0 82 82">
-              <circle cx="41" cy="41" r="36" fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="3.5" />
+              <circle cx="41" cy="41" r="36" fill="none" stroke="rgba(242,239,233,0.16)" strokeWidth="3.5" />
               <circle
                 cx="41"
                 cy="41"
                 r="36"
                 fill="none"
-                stroke={boostStroke}
+                stroke={boostActive ? '#08080a' : boostStroke}
                 strokeWidth="3.5"
-                strokeLinecap="round"
                 strokeDasharray={boostCircumference}
                 strokeDashoffset={boostCircumference * (1 - boostRatio)}
               />
             </svg>
             <svg
-              className={`w-6 h-6 transition-colors ${boostActive ? 'text-bone' : 'text-ice-glow'}`}
+              className="w-6 h-6"
               viewBox="0 0 24 24"
               fill="currentColor"
             >
               <path d="M12 2C9.2 6.1 7 9.4 7 13.2A5 5 0 0 0 17 13.2C17 9.4 14.8 6.1 12 2zm0 16.2a2.6 2.6 0 0 1-2.6-2.6c0-1.9 1.1-3.5 2.6-5.6 1.5 2.1 2.6 3.7 2.6 5.6A2.6 2.6 0 0 1 12 18.2z" />
             </svg>
-            <span className={`mt-0.5 text-[9px] font-bold font-mono ${boostActive ? 'text-bone' : 'text-ice-glow'}`}>
+            <span className="mt-0.5 text-[9px] font-bold font-mono">
               Boost
             </span>
           </button>
@@ -515,33 +511,32 @@ export const GameCanvas: React.FC<Props> = ({ mode, userData, paused, onGameOver
             type="button"
             onPointerDown={(e) => { e.stopPropagation(); fireFlare(); }}
             style={actionPos(7.35, 1.0)}
-            className={`absolute z-20 w-16 h-16 rounded-full bg-void/85 flex flex-col items-center justify-center active:scale-95 transition-transform shadow-lg ${
-              flareReady ? '' : 'opacity-80'
+            className={`absolute z-20 w-16 h-16 rounded-full bg-[#08080a]/88 flex flex-col items-center justify-center active:scale-95 transition-transform shadow-lg ${
+              flareReady ? '' : 'opacity-75'
             }`}
             aria-label="Deploy defensive flares"
           >
             <svg className="absolute inset-0 w-full h-full -rotate-90 pointer-events-none" viewBox="0 0 64 64">
-              <circle cx="32" cy="32" r="28" fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="3" />
+              <circle cx="32" cy="32" r="28" fill="none" stroke="rgba(242,239,233,0.15)" strokeWidth="3" />
               <circle
                 cx="32"
                 cy="32"
                 r="28"
                 fill="none"
-                stroke={flareReady ? '#f59e0b' : 'rgba(245, 158, 11, 0.45)'}
+                stroke={flareReady ? '#ff4d00' : 'rgba(255, 77, 0, 0.4)'}
                 strokeWidth="3"
-                strokeLinecap="round"
                 strokeDasharray={medCircumference}
                 strokeDashoffset={medCircumference * (1 - flareRatio)}
               />
             </svg>
             <svg
-              className={`w-5 h-5 ${flareReady ? 'text-amber' : 'text-fog'}`}
+              className={`w-5 h-5 ${flareReady ? 'text-[#ff4d00]' : 'text-fog'}`}
               viewBox="0 0 24 24"
               fill="currentColor"
             >
               <path d="M12 2l1.6 4.4L18 8l-4.4 1.6L12 14l-1.6-4.4L6 8l4.4-1.6L12 2zm6 11l.9 2.2L21 16l-2.1.8L18 19l-.9-2.2L15 16l2.1-.8L18 13zM6.5 14l1 2.5L10 17.5l-2.5 1-1 2.5-1-2.5L3 17.5l2.5-1 1-2.5z" />
             </svg>
-            <span className={`mt-0.5 text-[9px] font-bold font-mono ${flareReady ? 'text-amber' : 'text-ash/75'}`}>
+            <span className={`mt-0.5 text-[9px] font-bold font-mono ${flareReady ? 'text-bone' : 'text-fog'}`}>
               {flareReady ? 'Flare' : `${(hud?.flareCooldownLeft || 0).toFixed(1)}s`}
             </span>
           </button>
@@ -552,35 +547,34 @@ export const GameCanvas: React.FC<Props> = ({ mode, userData, paused, onGameOver
             onPointerDown={(e) => { e.stopPropagation(); useAbility(); }}
             disabled={isPassiveAbility}
             style={actionPos(6.55, 5.75)}
-            className={`absolute z-20 w-16 h-16 rounded-full bg-void/85 flex flex-col items-center justify-center transition-transform shadow-lg ${
+            className={`absolute z-20 w-16 h-16 rounded-full bg-[#08080a]/88 flex flex-col items-center justify-center transition-transform shadow-lg ${
               isPassiveAbility
-                ? 'opacity-55 cursor-default'
+                ? 'opacity-50 cursor-default'
                 : abilityReady
                   ? 'active:scale-95'
-                  : 'opacity-80 active:scale-95'
+                  : 'opacity-75 active:scale-95'
             }`}
             aria-label="Aircraft Special Ability"
           >
             <svg className="absolute inset-0 w-full h-full -rotate-90 pointer-events-none" viewBox="0 0 64 64">
-              <circle cx="32" cy="32" r="28" fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="3" />
+              <circle cx="32" cy="32" r="28" fill="none" stroke="rgba(242,239,233,0.15)" strokeWidth="3" />
               <circle
                 cx="32"
                 cy="32"
                 r="28"
                 fill="none"
-                stroke={isPassiveAbility ? '#60a5fa' : abilityReady ? '#4ade80' : '#60a5fa'}
+                stroke={isPassiveAbility ? '#7d7a73' : abilityReady ? '#f2efe9' : '#7d7a73'}
                 strokeWidth="3"
-                strokeLinecap="round"
                 strokeDasharray={medCircumference}
                 strokeDashoffset={medCircumference * (1 - abilityRatio)}
               />
             </svg>
-            <span className={isPassiveAbility ? 'text-ice' : abilityReady ? 'text-green-400' : 'text-fog'}>
+            <span className={isPassiveAbility ? 'text-fog' : abilityReady ? 'text-bone' : 'text-fog'}>
               <AbilityGlyph abilityId={abilityId} />
             </span>
             <span
               className={`mt-0.5 text-[9px] font-bold font-mono ${
-                isPassiveAbility ? 'text-ice/80' : abilityReady ? 'text-green-400' : 'text-ash/75'
+                isPassiveAbility ? 'text-fog' : abilityReady ? 'text-bone' : 'text-fog'
               }`}
             >
               {isPassiveAbility
@@ -599,10 +593,10 @@ export const GameCanvas: React.FC<Props> = ({ mode, userData, paused, onGameOver
             onPointerCancel={onBrakeRelease}
             onLostPointerCapture={onBrakeRelease}
             style={actionPos(1.45, 6.85)}
-            className={`absolute z-20 w-[54px] h-[54px] rounded-full border flex flex-col items-center justify-center transition-transform duration-75 shadow-lg ${
+            className={`absolute z-20 w-[54px] h-[54px] rounded-full border-2 flex flex-col items-center justify-center transition-transform duration-75 shadow-lg ${
               brakeActive
-                ? 'scale-95 bg-[#3d1c10] border-ember-glow text-bone'
-                : 'bg-void/85 border-steel-blue/40 text-ash'
+                ? 'scale-95 bg-[#f2efe9] border-[#f2efe9] text-[#08080a]'
+                : 'bg-[#08080a]/88 border-[#2e2e38] text-ash'
             }`}
             aria-label="Airbrake"
           >

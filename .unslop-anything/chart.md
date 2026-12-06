@@ -10,16 +10,16 @@ Visits: on
 3. Fly and evade homing missiles using touch stick + radial action buttons or keyboard (`GameCanvas`)
 
 ## Users and context
-Arcade flight players in short sessions — two-thumb landscape/portrait on Android phones or keyboard at a desk. Launch and loadout actions must be immediate, readable at a glance, and free of extra taps or duplicate controls.
+Arcade flight players in short sessions — two-thumb landscape/portrait on Android phones or keyboard at a desk. Launch and loadout actions must be immediate, minimal, uncluttered, and readable at a glance.
 
 ## Brand
-- Color: Midnight radar `#060911`, cockpit slate `#0e1626`, sky cyan `#38bdf8` for active selection and telemetry, saffron amber `#f59e0b` / `#ea580c` for the primary launch action and coin economy, IAF tricolour fin-flash (`#FF9933`, `#FFFFFF`, `#138808`).
-- Type: `Orbitron` for the `AKASH RAKSHAK` wordmark and sortie-end banners, `Chakra Petch` for aircraft/mode titles and buttons, `Space Grotesk` for body copy and labels, `JetBrains Mono` (`tabular-nums`) for scores, timers, and `₹` values.
-- Keep: Dark cockpit-instrument theme (game has no light theme by design); distinct top-down fighter silhouettes with IAF wing roundels; Lucide icons styled globally via `.lucide { stroke-width: 1.75; }`.
-- Style: none
+- Color: Obsidian void `#08080a` with subtle `48px` architectural hairline grid, raw bone ink `#f2efe9`, `2px` `#2e2e38` structural borders, and single International Orange `#ff4d00` signal accent.
+- Type: `Orbitron` for the monumental `AKASH RAKSHAK` display masthead and headers, `Chakra Petch` for aircraft/mode titles, `Space Grotesk` for body copy, `JetBrains Mono` (`tabular-nums`) for telemetry, indices (`01`–`04`), timers, and `₹` values.
+- Keep: Minimalist Brutalist theme across every screen (`0px` sharp corners, exposed `2px` shared-border grids, inverted `#f2efe9`/`#08080a` active cells, hard mechanical offset shadows `4px 4px 0px #f2efe9` that snap `(2px, 2px)` on `:active`); distinct top-down fighter silhouettes; `.lucide { stroke-width: 2; }`.
+- Style: minimalist-brutalist
 
 ## Accepted
-- `default-lucide`: Lucide icons use a global house stroke width (`stroke-width: 1.75` on `.lucide` in `src/index.css`) and action-specific icons rather than stock SaaS feature tiles (2026-12-06).
+- `default-lucide`: Lucide icons use a global house stroke width (`stroke-width: 2` on `.lucide` in `src/index.css`) and minimal directional/utility icons only (2026-12-06).
 - `unverified-claim` (`src/game/constants.ts:110`): "60% faster" describes the deterministic MiG-29 `fastregen` game-engine multiplier (`+0.6` boost regen in `src/game/engine/player.ts:45`), not a marketing claim (2026-12-06).
 
 ## Off limits
