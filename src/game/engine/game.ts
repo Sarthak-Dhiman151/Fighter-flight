@@ -102,7 +102,6 @@ export class GameEngine {
   private hudWarning = 0;
   private readonly missileCap: number;
   private readonly lowPerformance: boolean;
-  private collisionTick = 0;
   private flareCooldown = 0;
   private healthSpawnTimer = 0;
   private healthDropRoll = 0;
@@ -240,28 +239,32 @@ export class GameEngine {
       this.salvoTimer = GAME_CONFIG.SALVO_INTERVAL * (0.8 + Math.random() * 0.5);
     }
 
-    // ---- missiles ----
+    // ---- missiles (multi-phase to prevent mid-iteration index shifts & false player hits) ----
     const jammed = this.jammerTimer > 0;
-    const checkMissileCollisions = (this.collisionTick++ & 1) === 0;
+    const initialDetonations: Missile[] = [];
 
-    for (let i = this.missiles.length - 1; i >= 0; i--) {
+    // Phase 1: Advance all missiles, cull far offscreen, and detect lifetime expiry & flare intercepts.
+    for (let i = 0; i < this.missiles.length; i++) {
       const m = this.missiles[i];
+      if (!m || !m.active) continue;
+
       let tx = this.player.x;
       let ty = this.player.y;
       let targetFlare: Flare | null = null;
       let nearestFlare = GAME_CONFIG.FLARE_ATTRACTION_RADIUS ** 2;
-      // Flares act as hot IR decoys. The seeker follows the nearest active
-      // flare within range rather than treating it like a projectile.
-      for (let fIndex = this.flares.length - 1; fIndex >= 0; fIndex--) {
+
+      for (let fIndex = 0; fIndex < this.flares.length; fIndex++) {
         const f = this.flares[fIndex];
+        if (f.life <= 0 || f.heat <= 0.05) continue;
         const flareDistance = distSq(m.x, m.y, f.x, f.y);
-        if (f.heat > 0.05 && flareDistance < nearestFlare) {
+        if (flareDistance < nearestFlare) {
           nearestFlare = flareDistance;
           targetFlare = f;
           tx = f.x;
           ty = f.y;
         }
       }
+
       const expired = m.update(dt, tx, ty, !jammed);
       if (m.smokeTimer <= 0) {
         this.particles.missileTrail(m.x, m.y, m.trailColor);
@@ -270,59 +273,84 @@ export class GameEngine {
         m.smokeTimer -= dt;
       }
 
-      // Missiles self-destruct after their flight window. Use the same
-      // destruction path as collisions so the burst, chain reaction, score,
-      // and 2-coin reward all remain consistent.
-      if (expired) {
-        this.destroyMissile(i, true);
-        continue;
-      }
-
-      // A missile that reaches a flare detonates on the decoy. The flare is
-      // consumed, but it does not award coins by itself; only the missile does.
-      const targetFlareIndex = targetFlare ? this.flares.indexOf(targetFlare) : -1;
-      if (targetFlareIndex >= 0 && distSq(m.x, m.y, targetFlare!.x, targetFlare!.y) < 20 * 20) {
-        const flare = this.flares[targetFlareIndex];
-        this.flares.splice(targetFlareIndex, 1);
-        this.particles.flare(flare.x, flare.y);
-        this.particles.explosion(flare.x, flare.y, '#ffd166', 0.65);
-        this.destroyMissile(i, true);
-        continue;
-      }
-
-      // Cull missiles that have fallen far behind the moving play area.
-      // This is camera-relative, so it does not impose a world boundary.
       if (distSq(m.x, m.y, this.player.x, this.player.y) > 2400 * 2400) {
-        this.missiles.splice(i, 1);
+        m.active = false;
         continue;
       }
-      // hit player
-      if (!cfg.invincible && this.player.alive && this.player.invuln <= 0 &&
-          distSq(m.x, m.y, this.player.x, this.player.y) < (m.radius + GAME_CONFIG.PLAYER_RADIUS) ** 2) {
-        this.missiles.splice(i, 1);
-        this.particles.explosion(this.player.x, this.player.y, '#ff6b35', 1.4);
-        this.trauma = Math.min(1, this.trauma + 0.55);
-        audio.hit();
-        haptics.hit();
-        if (this.player.takeHit()) {
-          this.damageTaken++;
-          this.combo = 0;
-          if (!this.player.alive) this.beginDeath();
+
+      if (expired) {
+        m.active = false;
+        initialDetonations.push(m);
+        continue;
+      }
+
+      if (
+        targetFlare &&
+        targetFlare.life > 0 &&
+        minRelativeDistSq(m.prevX, m.prevY, m.x, m.y, targetFlare.x, targetFlare.y, targetFlare.x, targetFlare.y) < 22 * 22
+      ) {
+        targetFlare.life = 0;
+        targetFlare.heat = 0;
+        this.particles.flare(targetFlare.x, targetFlare.y);
+        this.particles.explosion(targetFlare.x, targetFlare.y, '#ffd166', 0.65);
+        m.active = false;
+        initialDetonations.push(m);
+      }
+    }
+
+    // Phase 2: Resolve all missile-vs-missile collisions (60Hz swept) BEFORE checking player hits.
+    // This guarantees missiles colliding near/behind the aircraft destroy each other rather than hurting the player.
+    const collidingSet = new Set<Missile>();
+    for (let i = 0; i < this.missiles.length; i++) {
+      const m1 = this.missiles[i];
+      if (!m1 || !m1.active) continue;
+      for (let j = i + 1; j < this.missiles.length; j++) {
+        const m2 = this.missiles[j];
+        if (!m2 || !m2.active) continue;
+        const hitRadius = m1.radius + m2.radius + 3;
+        if (minRelativeDistSq(m1.prevX, m1.prevY, m1.x, m1.y, m2.prevX, m2.prevY, m2.x, m2.y) < hitRadius * hitRadius) {
+          collidingSet.add(m1);
+          collidingSet.add(m2);
         }
-        continue;
       }
-      // Missile-missile collision runs at 30Hz. This halves the O(n²)
-      // broadphase cost while remaining visually responsive.
-      if (checkMissileCollisions) {
-        for (let j = i - 1; j >= 0; j--) {
-          const m2 = this.missiles[j];
-          if (distSq(m.x, m.y, m2.x, m2.y) < (m.radius + m2.radius) ** 2) {
-            this.destroyMissile(i, true);
-            if (j < this.missiles.length) this.destroyMissile(j, true);
-            break;
+    }
+    for (const m of collidingSet) {
+      if (m.active) {
+        m.active = false;
+        initialDetonations.push(m);
+      }
+    }
+
+    // Detonate all collided/expired/flare-intercepted missiles and propagate 74px chain blast waves.
+    if (initialDetonations.length > 0) {
+      this.detonateMissiles(initialDetonations, true);
+    }
+
+    // Phase 3: Check player collision ONLY against missiles still surviving after all missile-vs-missile blasts.
+    if (!cfg.invincible && this.player.alive && this.player.invuln <= 0) {
+      for (let i = 0; i < this.missiles.length; i++) {
+        const m = this.missiles[i];
+        if (!m || !m.active) continue;
+        const hitDist = m.radius + GAME_CONFIG.PLAYER_RADIUS;
+        if (distSq(m.x, m.y, this.player.x, this.player.y) < hitDist * hitDist) {
+          m.active = false;
+          this.particles.explosion(this.player.x, this.player.y, '#ff6b35', 1.4);
+          this.trauma = Math.min(1, this.trauma + 0.55);
+          audio.hit();
+          haptics.hit();
+          if (this.player.takeHit()) {
+            this.damageTaken++;
+            this.combo = 0;
+            if (!this.player.alive) this.beginDeath();
           }
+          break;
         }
       }
+    }
+
+    // Compact surviving missiles cleanly once per frame (never mutating array length mid-loop).
+    if (this.missiles.some((m) => !m.active)) {
+      this.missiles = this.missiles.filter((m) => m.active);
     }
 
     // flares
@@ -507,49 +535,56 @@ export class GameEngine {
     audio.warning();
   }
 
-  private destroyMissile(index: number, chain: boolean) {
-    const m = this.missiles[index];
-    if (!m) return;
-    this.missiles.splice(index, 1);
-    this.particles.explosion(m.x, m.y, m.color, m.kind === 'fast' ? 0.8 : 1);
-    if (m.kind !== 'fast') this.trauma = Math.min(1, this.trauma + 0.12);
-    audio.smallExplosion();
-
-    this.kills++;
-    // Every destroyed missile pays out immediately, including missiles
-    // removed by chain reactions or aircraft abilities.
-    this.coins += 2;
-    this.combo++;
-    this.comboTimeout = 1.6;
-    this.maxChain = Math.max(this.maxChain, this.combo);
-    const points = 25 * (1 + this.combo * 0.25);
-    this.score += points;
-    if (chain && this.combo > 1) {
-      this.popups.push({ x: m.x, y: m.y, text: `CHAIN x${this.combo}`, color: '#ffd700', life: 1, vy: -40 });
-      if (this.combo >= 3) haptics.chain();
-    } else {
-      this.popups.push({ x: m.x, y: m.y, text: `+${Math.round(points)}`, color: '#ffe9b0', life: 0.8, vy: -46 });
+  private detonateMissiles(initial: Missile[], allowChain: boolean) {
+    const queue: Array<{ missile: Missile; chained: boolean }> = [];
+    for (const m of initial) {
+      if (!m) continue;
+      m.active = false;
+      queue.push({ missile: m, chained: false });
     }
 
-    // drop coin pickup
-    if (Math.random() < GAME_CONFIG.PICKUP_CHANCE && this.pickups.length < 30) {
-      this.pickups.push({
-        x: m.x, y: m.y, life: GAME_CONFIG.COIN_LIFETIME,
-        vx: (Math.random() - 0.5) * 60, vy: (Math.random() - 0.5) * 60,
-        kind: 'coin',
-      });
-    }
-    // rare medkit drop
-    if (Math.random() < GAME_CONFIG.HEALTH_DROP_CHANCE && this.healthDropRoll <= 0) {
-      this.healthDropRoll = 1.5;
-    }
+    let head = 0;
+    while (head < queue.length) {
+      const { missile: m, chained } = queue[head++];
+      this.particles.explosion(m.x, m.y, m.color, m.kind === 'fast' ? 0.8 : 1);
+      if (m.kind !== 'fast') this.trauma = Math.min(1, this.trauma + 0.12);
+      audio.smallExplosion();
 
-    // Remove chain targets iteratively to avoid deep recursive call stacks.
-    if (chain) {
-      for (let j = this.missiles.length - 1; j >= 0; j--) {
-        const other = this.missiles[j];
-        if (distSq(m.x, m.y, other.x, other.y) < 74 * 74) {
-          this.destroyMissile(j, false);
+      this.kills++;
+      this.coins += 2;
+      this.combo++;
+      this.comboTimeout = 1.6;
+      this.maxChain = Math.max(this.maxChain, this.combo);
+      const points = 25 * (1 + this.combo * 0.25);
+      this.score += points;
+      if ((allowChain || chained) && this.combo > 1) {
+        this.popups.push({ x: m.x, y: m.y, text: `CHAIN x${this.combo}`, color: '#ffd700', life: 1, vy: -40 });
+        if (this.combo >= 3) haptics.chain();
+      } else {
+        this.popups.push({ x: m.x, y: m.y, text: `+${Math.round(points)}`, color: '#ffe9b0', life: 0.8, vy: -46 });
+      }
+
+      // drop coin pickup
+      if (Math.random() < GAME_CONFIG.PICKUP_CHANCE && this.pickups.length < 30) {
+        this.pickups.push({
+          x: m.x, y: m.y, life: GAME_CONFIG.COIN_LIFETIME,
+          vx: (Math.random() - 0.5) * 60, vy: (Math.random() - 0.5) * 60,
+          kind: 'coin',
+        });
+      }
+      // rare medkit drop
+      if (Math.random() < GAME_CONFIG.HEALTH_DROP_CHANCE && this.healthDropRoll <= 0) {
+        this.healthDropRoll = 1.5;
+      }
+
+      // Propagate blast wave across nearby active missiles via safe reference queue.
+      if (allowChain) {
+        for (let j = 0; j < this.missiles.length; j++) {
+          const other = this.missiles[j];
+          if (other && other.active && distSq(m.x, m.y, other.x, other.y) < 74 * 74) {
+            other.active = false;
+            queue.push({ missile: other, chained: true });
+          }
         }
       }
     }
@@ -612,13 +647,12 @@ export class GameEngine {
     switch (id) {
       case 'barrage': {
         // destroy up to 6 nearest missiles
-        const sorted = [...this.missiles]
-          .map((m, i) => ({ i, d: distSq(m.x, m.y, this.player.x, this.player.y) }))
-          .sort((a, b) => a.d - b.d)
+        const targets = this.missiles
+          .filter((m) => m.active)
+          .sort((a, b) => distSq(a.x, a.y, this.player.x, this.player.y) - distSq(b.x, b.y, this.player.x, this.player.y))
           .slice(0, 6);
-        for (const target of sorted.sort((a, b) => b.i - a.i)) {
-          this.destroyMissile(target.i, false);
-        }
+        this.detonateMissiles(targets, false);
+        this.missiles = this.missiles.filter((m) => m.active);
         audio.ability();
         break;
       }
@@ -1129,5 +1163,21 @@ export class GameEngine {
 function distSq(ax: number, ay: number, bx: number, by: number): number {
   const dx = ax - bx;
   const dy = ay - by;
+  return dx * dx + dy * dy;
+}
+
+/** Minimum squared distance between two moving points A(0..1) and B(0..1) over a frame. */
+function minRelativeDistSq(
+  ax0: number, ay0: number, ax1: number, ay1: number,
+  bx0: number, by0: number, bx1: number, by1: number,
+): number {
+  const rx0 = ax0 - bx0;
+  const ry0 = ay0 - by0;
+  const rvx = (ax1 - ax0) - (bx1 - bx0);
+  const rvy = (ay1 - ay0) - (by1 - by0);
+  const vv = rvx * rvx + rvy * rvy;
+  const t = vv > 1e-6 ? Math.max(0, Math.min(1, -(rx0 * rvx + ry0 * rvy) / vv)) : 0;
+  const dx = rx0 + t * rvx;
+  const dy = ry0 + t * rvy;
   return dx * dx + dy * dy;
 }
