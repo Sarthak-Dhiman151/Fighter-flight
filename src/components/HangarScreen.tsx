@@ -11,7 +11,6 @@ import {
   Plane,
   Shield,
   Wrench,
-  Zap,
 } from 'lucide-react';
 import { AIRCRAFT, SKIN_MAP, SKINS, UPGRADES } from '../game/constants';
 import { upgradeCost } from '../game/storage';
@@ -54,13 +53,13 @@ function StatBar({
   const pct = Math.min(100, Math.max(6, (value / max) * 100));
   return (
     <div className="space-y-1">
-      <div className="flex items-center justify-between text-[10px] font-mono">
-        <span className="text-fog uppercase tracking-wider">{label}</span>
-        {display && <span className="text-bone font-bold">{display}</span>}
+      <div className="flex items-center justify-between text-xs">
+        <span className="text-fog">{label}</span>
+        {display && <span className="text-bone font-mono font-bold">{display}</span>}
       </div>
       <div className="h-1.5 stat-bar-bg rounded-full overflow-hidden">
         <div
-          className="h-full rounded-full transition-all duration-300"
+          className="h-full rounded-full"
           style={{ width: `${pct}%`, background: color }}
         />
       </div>
@@ -81,124 +80,136 @@ export const HangarScreen: React.FC<Props> = ({
   const selected = AIRCRAFT.find((a) => a.id === userData.selectedAircraft) || AIRCRAFT[0];
   const selectedSkin = SKIN_MAP[userData.selectedSkin] || SKIN_MAP.default;
 
-  const effSpeed = Math.round(selected.maxSpeed * (1 + 0.08 * (userData.upgrades.engine || 0)));
+  // Exact physics formulas matching src/game/engine/player.ts
+  const effSpeed = Math.round(
+    selected.maxSpeed *
+      (1 + 0.08 * (userData.upgrades.engine || 0) + (selected.abilityId === 'topend' ? 0.18 : 0))
+  );
   const effTurn = (selected.turnRate * (1 + 0.09 * (userData.upgrades.agility || 0))).toFixed(1);
   const effBoost = (selected.boostPower * (1 + 0.12 * (userData.upgrades.boost || 0))).toFixed(2);
   const effArmor = selected.armor + (userData.upgrades.armor || 0);
 
   return (
-    <div className="w-full h-full bg-void flex flex-col anim-screen">
+    <div className="w-full h-full bg-void flex flex-col">
       {/* Header */}
-      <header className="safe-header flex items-center justify-between border-b border-sky-400/15 bg-void-light/90 backdrop-blur-md">
+      <header className="safe-header bar-material flex items-center justify-between border-b border-white/10">
         <div className="flex items-center gap-3">
           <button
+            type="button"
             onClick={onBack}
-            className="btn-ghost px-3.5 py-2 rounded-lg text-xs inline-flex items-center gap-1.5"
+            className="btn-ghost min-h-[44px] px-3.5 py-2 rounded-lg text-sm inline-flex items-center gap-1.5"
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>MENU</span>
+            <ArrowLeft className="w-4 h-4" />
+            <span>Back</span>
           </button>
-          <div>
-            <h1 className="font-display text-lg sm:text-xl font-bold tracking-wider text-bone uppercase leading-none">
-              Tactical Hangar
-            </h1>
-            <p className="text-[11px] text-fog hidden sm:block mt-0.5">
-              Unlock airframes, install performance upgrades, and equip squadron liveries
-            </p>
-          </div>
+          <h1 className="font-display text-xl font-bold text-bone leading-none">
+            Hangar
+          </h1>
         </div>
 
-        <span className="badge badge-amber text-xs px-3.5 py-1.5">
+        <span className="badge badge-amber text-xs px-3 py-1.5">
           &#x20b9; {userData.coins.toLocaleString()}
         </span>
       </header>
 
-      <div className="safe-body flex-1 overflow-y-auto pt-4 space-y-4">
-        <div className="max-w-6xl mx-auto space-y-4">
-          {/* Active Fighter Inspection Banner */}
-          <section className="panel hud-corners rounded-2xl p-4 sm:p-5">
-            <div className="flex flex-col md:flex-row md:items-center gap-4">
-              <div className="flex items-center gap-4">
-                <div className="w-28 h-22 sm:w-32 sm:h-24 rounded-xl bg-slate-950/75 border border-sky-400/20 flex items-center justify-center flex-shrink-0">
-                  <AircraftIcon
-                    aircraftId={selected.id}
-                    skinId={userData.selectedSkin}
-                    size={98}
-                    animated
-                  />
-                </div>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="badge badge-ok text-[10px]">ACTIVE LOADOUT</span>
-                    <span className="badge badge-ice text-[10px]">{selected.tag}</span>
-                  </div>
-                  <h2 className="font-display text-xl sm:text-2xl font-bold text-bone uppercase mt-1">
+      <div className="safe-body flex-1 overflow-y-auto pt-4 space-y-5">
+        <div className="max-w-6xl mx-auto space-y-5">
+          {/* Equipped Fighter Summary (Flat strip, no nested cards) */}
+          <section
+            aria-label="Equipped aircraft summary"
+            className="panel rounded-xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center gap-4"
+          >
+            <div className="flex items-center gap-4">
+              <AircraftIcon
+                aircraftId={selected.id}
+                skinId={userData.selectedSkin}
+                size={104}
+                animated
+              />
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h2 className="font-display text-xl sm:text-2xl font-bold text-bone">
                     {selected.name}
                   </h2>
-                  <p className="text-xs text-ash mt-0.5">{selected.desc}</p>
-                  <div className="mt-2 inline-flex items-center gap-1.5 text-xs text-sky-200 bg-sky-500/10 border border-sky-400/20 rounded-lg px-2.5 py-1">
-                    <Zap className="w-3.5 h-3.5 text-amber-400 flex-shrink-0" />
-                    <span className="font-display font-bold uppercase">{selected.abilityName}:</span>
-                    <span className="text-ash">{selected.abilityDesc}</span>
-                  </div>
+                  <span className="badge badge-ice">{selected.tag}</span>
                 </div>
+                <p className="text-xs text-fog mt-0.5">
+                  {selected.role} &middot; {selectedSkin.name}
+                </p>
+                <p className="text-xs sm:text-sm text-ash mt-1.5">{selected.desc}</p>
+                <p className="text-xs text-ash mt-1.5">
+                  <strong className="font-display text-sky-300">{selected.abilityName}:</strong>{' '}
+                  {selected.abilityDesc}
+                </p>
               </div>
+            </div>
 
-              <div className="md:w-72 lg:w-80 md:ml-auto grid grid-cols-2 gap-3 pt-2 md:pt-0 border-t md:border-t-0 border-white/8">
-                <StatBar label="Speed" value={effSpeed} max={520} color="#38bdf8" display={`${effSpeed}`} />
-                <StatBar label="Agility" value={parseFloat(effTurn)} max={4.8} color="#22c55e" display={`${effTurn} rad/s`} />
-                <StatBar label="Boost" value={parseFloat(effBoost)} max={2.5} color="#f59e0b" display={`${effBoost}x`} />
-                <StatBar label="Armor" value={effArmor} max={8} color="#ef4444" display={`${effArmor} HP`} />
-                <div className="col-span-2 text-[11px] font-mono text-fog flex items-center justify-between pt-0.5">
-                  <span>LIVERY</span>
-                  <span className="text-ash font-semibold">{selectedSkin.name}</span>
-                </div>
-              </div>
+            <div className="md:w-72 lg:w-80 md:ml-auto grid grid-cols-2 gap-3 pt-3 md:pt-0 border-t md:border-t-0 border-white/10">
+              <StatBar label="Speed" value={effSpeed} max={520} color="#38bdf8" display={`${effSpeed}`} />
+              <StatBar label="Turn rate" value={parseFloat(effTurn)} max={4.8} color="#22c55e" display={`${effTurn} rad/s`} />
+              <StatBar label="Boost" value={parseFloat(effBoost)} max={2.5} color="#f59e0b" display={`${effBoost}x`} />
+              <StatBar label="Armor" value={effArmor} max={8} color="#ef4444" display={`${effArmor} HP`} />
             </div>
           </section>
 
-          {/* Mobile Segmented Switcher */}
-          <div className="grid grid-cols-3 gap-2 lg:hidden panel-subtle p-1.5 rounded-xl">
+          {/* Mobile Tab Bar */}
+          <div
+            role="tablist"
+            aria-label="Hangar sections"
+            className="grid grid-cols-3 gap-2 lg:hidden panel-subtle p-1 rounded-xl"
+          >
             <button
+              type="button"
+              role="tab"
+              aria-selected={tab === 'aircraft'}
               onClick={() => setTab('aircraft')}
-              className={`py-2 rounded-lg font-display text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition cursor-pointer ${
-                tab === 'aircraft' ? 'bg-sky-500/25 text-sky-200 border border-sky-400/40' : 'text-ash'
+              className={`min-h-[44px] px-3 py-2 rounded-lg font-display text-sm font-bold flex items-center justify-center gap-1.5 cursor-pointer ${
+                tab === 'aircraft' ? 'bg-[#152540] text-sky-200 border border-sky-400/50' : 'text-ash'
               }`}
             >
-              <Plane className="w-3.5 h-3.5" />
+              <Plane className="w-4 h-4" />
               <span>Jets</span>
             </button>
             <button
+              type="button"
+              role="tab"
+              aria-selected={tab === 'upgrades'}
               onClick={() => setTab('upgrades')}
-              className={`py-2 rounded-lg font-display text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition cursor-pointer ${
-                tab === 'upgrades' ? 'bg-amber-500/25 text-amber-200 border border-amber-400/40' : 'text-ash'
+              className={`min-h-[44px] px-3 py-2 rounded-lg font-display text-sm font-bold flex items-center justify-center gap-1.5 cursor-pointer ${
+                tab === 'upgrades' ? 'bg-[#152540] text-amber-200 border border-amber-400/50' : 'text-ash'
               }`}
             >
-              <Wrench className="w-3.5 h-3.5" />
+              <Wrench className="w-4 h-4" />
               <span>Upgrades</span>
             </button>
             <button
+              type="button"
+              role="tab"
+              aria-selected={tab === 'skins'}
               onClick={() => setTab('skins')}
-              className={`py-2 rounded-lg font-display text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition cursor-pointer ${
-                tab === 'skins' ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/40' : 'text-ash'
+              className={`min-h-[44px] px-3 py-2 rounded-lg font-display text-sm font-bold flex items-center justify-center gap-1.5 cursor-pointer ${
+                tab === 'skins' ? 'bg-[#152540] text-emerald-200 border border-emerald-400/50' : 'text-ash'
               }`}
             >
-              <Paintbrush className="w-3.5 h-3.5" />
+              <Paintbrush className="w-4 h-4" />
               <span>Liveries</span>
             </button>
           </div>
 
-          {/* Main Grid (2-column on desktop, tabbed on mobile) */}
+          {/* Main Two-Column Hangar Content */}
           <div className="grid lg:grid-cols-12 gap-5">
-            {/* Left Column: Aircraft Hangar */}
-            <div className={`lg:col-span-7 space-y-3 ${tab === 'aircraft' ? 'block' : 'hidden lg:block'}`}>
-              <div className="flex items-center justify-between px-0.5">
-                <div className="flex items-center gap-2">
-                  <Plane className="w-4 h-4 text-sky-400" />
-                  <h3 className="font-display text-xs font-bold text-ash uppercase tracking-[0.18em]">
-                    Squadron Airframes ({userData.unlockedAircraft.length}/{AIRCRAFT.length})
-                  </h3>
-                </div>
+            {/* Left Column: Aircraft List */}
+            <section
+              aria-labelledby="airframes-heading"
+              className={`lg:col-span-7 space-y-3 ${tab === 'aircraft' ? 'block' : 'hidden lg:block'}`}
+            >
+              <div className="flex items-baseline justify-between px-0.5">
+                <h3 id="airframes-heading" className="font-display text-base font-bold text-bone">
+                  Squadron airframes
+                </h3>
+                <span className="text-xs font-mono text-fog">
+                  {userData.unlockedAircraft.length} of {AIRCRAFT.length} unlocked
+                </span>
               </div>
 
               <div className="space-y-2.5">
@@ -209,103 +220,91 @@ export const HangarScreen: React.FC<Props> = ({
                   return (
                     <div
                       key={a.id}
-                      onClick={() => {
-                        if (unlocked && !isSel) onSelectAircraft(a.id);
-                      }}
-                      className={`rounded-xl border p-3.5 transition-all ${
-                        isSel
-                          ? 'panel border-sky-400/55 shadow-[0_0_24px_-8px_rgba(56,189,248,0.4)]'
-                          : unlocked
-                            ? 'panel-subtle panel-hover cursor-pointer'
-                            : 'panel-subtle opacity-90'
+                      className={`rounded-xl border p-4 ${
+                        isSel ? 'bg-[#132036] border-sky-400' : 'panel-subtle'
                       }`}
                     >
                       <div className="flex items-start gap-3.5">
-                        <div className="w-22 h-18 rounded-lg bg-slate-950/70 border border-white/8 flex items-center justify-center flex-shrink-0">
+                        <div className="pt-1 flex-shrink-0">
                           <AircraftIcon
                             aircraftId={a.id}
                             skinId={isSel ? userData.selectedSkin : undefined}
-                            size={78}
+                            size={82}
                           />
                         </div>
 
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between gap-2 flex-wrap">
-                            <div className="flex items-center gap-2">
+                            <div>
                               <span className="font-display font-bold text-base text-bone">
                                 {a.name}
                               </span>
-                              <span className="text-[10px] font-mono text-fog">{a.tag}</span>
+                              <span className="text-xs font-mono text-fog ml-2">{a.tag}</span>
+                              <div className="text-xs text-fog">{a.role}</div>
                             </div>
 
                             {unlocked ? (
                               <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  onSelectAircraft(a.id);
-                                }}
+                                type="button"
+                                onClick={() => onSelectAircraft(a.id)}
                                 disabled={isSel}
-                                className={`text-xs px-3 py-1.5 rounded-lg inline-flex items-center gap-1 ${
+                                className={`min-h-[44px] px-3.5 py-2 rounded-lg text-xs inline-flex items-center gap-1.5 ${
                                   isSel
-                                    ? 'bg-sky-500/20 text-sky-300 border border-sky-400/40 font-display font-bold cursor-default'
+                                    ? 'badge badge-ice cursor-default'
                                     : 'btn-action'
                                 }`}
                               >
                                 {isSel && <Check className="w-3.5 h-3.5" />}
-                                <span>{isSel ? 'EQUIPPED' : 'EQUIP'}</span>
+                                <span>{isSel ? 'Equipped' : `Equip ${a.name}`}</span>
                               </button>
                             ) : (
                               <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  onUnlockAircraft(a.id);
-                                }}
+                                type="button"
+                                onClick={() => onUnlockAircraft(a.id)}
                                 disabled={!canAfford}
-                                className={`text-xs px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5 font-mono ${
+                                className={`min-h-[44px] px-3.5 py-2 rounded-lg text-xs inline-flex items-center gap-1.5 font-mono ${
                                   canAfford
                                     ? 'btn-primary'
-                                    : 'bg-slate-900/80 border border-slate-800 text-fog/55 cursor-not-allowed'
+                                    : 'bg-void-light border border-white/10 text-fog/60 cursor-not-allowed'
                                 }`}
                               >
-                                <Lock className="w-3 h-3" />
-                                <span>&#x20b9; {a.cost.toLocaleString()}</span>
+                                <Lock className="w-3.5 h-3.5" />
+                                <span>Unlock &middot; &#x20b9; {a.cost.toLocaleString()}</span>
                               </button>
                             )}
                           </div>
 
-                          <div className="text-xs text-fog mt-0.5">{a.role}</div>
-
-                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-2.5">
-                            <StatBar label="SPD" value={a.maxSpeed} max={430} color="#38bdf8" />
-                            <StatBar label="AGL" value={a.turnRate} max={3.6} color="#22c55e" />
-                            <StatBar label="BST" value={a.boostPower} max={1.8} color="#f59e0b" />
-                            <StatBar label="ARM" value={a.armor} max={4} color="#ef4444" />
+                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-3">
+                            <StatBar label="Speed" value={a.maxSpeed} max={430} color="#38bdf8" />
+                            <StatBar label="Turn" value={a.turnRate} max={3.6} color="#22c55e" />
+                            <StatBar label="Boost" value={a.boostPower} max={1.8} color="#f59e0b" />
+                            <StatBar label="Armor" value={a.armor} max={4} color="#ef4444" />
                           </div>
 
-                          <div className="mt-2 text-xs text-ash">
-                            <span className="text-sky-300 font-display font-semibold">{a.abilityName}:</span>{' '}
+                          <p className="mt-2.5 text-xs text-ash">
+                            <strong className="font-display text-sky-300">{a.abilityName}:</strong>{' '}
                             {a.abilityDesc}
-                          </div>
+                          </p>
                         </div>
                       </div>
                     </div>
                   );
                 })}
               </div>
-            </div>
+            </section>
 
             {/* Right Column: Engineering Upgrades & Paint Schemes */}
             <div className="lg:col-span-5 space-y-5">
               {/* Engineering Upgrades */}
-              <div className={`space-y-3 ${tab === 'upgrades' ? 'block' : 'hidden lg:block'}`}>
-                <div className="flex items-center gap-2 px-0.5">
-                  <Wrench className="w-4 h-4 text-amber-400" />
-                  <h3 className="font-display text-xs font-bold text-ash uppercase tracking-[0.18em]">
-                    Engineering Upgrades
-                  </h3>
-                </div>
+              <section
+                aria-labelledby="upgrades-heading"
+                className={`space-y-3 ${tab === 'upgrades' ? 'block' : 'hidden lg:block'}`}
+              >
+                <h3 id="upgrades-heading" className="font-display text-base font-bold text-bone px-0.5">
+                  Engineering upgrades
+                </h3>
 
-                <div className="space-y-2.5">
+                <div className="panel-subtle rounded-xl divide-y divide-white/10">
                   {UPGRADES.map((u) => {
                     const level = userData.upgrades[u.id] || 0;
                     const maxed = level >= u.maxLevel;
@@ -314,51 +313,49 @@ export const HangarScreen: React.FC<Props> = ({
                     const Icon = UPGRADE_ICONS[u.id] || Wrench;
 
                     return (
-                      <div key={u.id} className="panel-subtle rounded-xl p-3.5">
+                      <div key={u.id} className="p-3.5 space-y-2.5">
                         <div className="flex items-center justify-between gap-3">
-                          <div className="flex items-center gap-3 min-w-0">
-                            <div className="w-10 h-10 rounded-lg bg-slate-900/90 border border-sky-400/20 flex items-center justify-center text-sky-300 flex-shrink-0">
-                              <Icon className="w-4 h-4" />
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2">
+                              <Icon className="w-4 h-4 text-sky-300 flex-shrink-0" />
+                              <span className="font-display font-bold text-sm text-bone">{u.name}</span>
+                              <span className="font-mono text-xs text-fog">
+                                {level}/{u.maxLevel}
+                              </span>
                             </div>
-                            <div className="min-w-0">
-                              <div className="flex items-center gap-2">
-                                <span className="font-display font-bold text-sm text-bone">{u.name}</span>
-                                <span className="font-mono text-[10px] text-fog">
-                                  LVL {level}/{u.maxLevel}
-                                </span>
-                              </div>
-                              <div className="text-xs text-ash/85 truncate">{u.desc}</div>
-                            </div>
+                            <p className="text-xs text-ash mt-0.5">{u.desc}</p>
                           </div>
 
                           <div className="flex-shrink-0">
                             {maxed ? (
-                              <span className="badge badge-ok">MAXED</span>
+                              <span className="badge badge-ok">
+                                <Check className="w-3 h-3" />
+                                <span>Maxed</span>
+                              </span>
                             ) : (
                               <button
+                                type="button"
                                 onClick={() => onUpgrade(u.id)}
                                 disabled={!affordable}
-                                className={`text-xs px-3 py-1.5 rounded-lg font-mono ${
+                                className={`min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-mono ${
                                   affordable
                                     ? 'btn-primary'
-                                    : 'bg-slate-900/80 border border-slate-800 text-fog/55 cursor-not-allowed'
+                                    : 'bg-void-light border border-white/10 text-fog/60 cursor-not-allowed'
                                 }`}
                               >
-                                &#x20b9; {cost.toLocaleString()}
+                                Upgrade &middot; &#x20b9; {cost.toLocaleString()}
                               </button>
                             )}
                           </div>
                         </div>
 
                         {/* Segmented level bar */}
-                        <div className="grid grid-cols-5 gap-1.5 mt-3">
+                        <div className="grid grid-cols-5 gap-1.5" aria-hidden="true">
                           {Array.from({ length: u.maxLevel }).map((_, i) => (
                             <div
                               key={i}
-                              className={`h-1.5 rounded-full transition-colors ${
-                                i < level
-                                  ? 'bg-emerald-400 shadow-[0_0_8px_rgba(34,197,94,0.45)]'
-                                  : 'bg-slate-800'
+                              className={`h-1.5 rounded-full ${
+                                i < level ? 'bg-emerald-400' : 'bg-slate-800'
                               }`}
                             />
                           ))}
@@ -367,16 +364,16 @@ export const HangarScreen: React.FC<Props> = ({
                     );
                   })}
                 </div>
-              </div>
+              </section>
 
-              {/* Paint Schemes / Liveries */}
-              <div className={`space-y-3 ${tab === 'skins' ? 'block' : 'hidden lg:block'}`}>
-                <div className="flex items-center gap-2 px-0.5">
-                  <Paintbrush className="w-4 h-4 text-emerald-400" />
-                  <h3 className="font-display text-xs font-bold text-ash uppercase tracking-[0.18em]">
-                    Squadron Liveries
-                  </h3>
-                </div>
+              {/* Squadron Liveries */}
+              <section
+                aria-labelledby="liveries-heading"
+                className={`space-y-3 ${tab === 'skins' ? 'block' : 'hidden lg:block'}`}
+              >
+                <h3 id="liveries-heading" className="font-display text-base font-bold text-bone px-0.5">
+                  Squadron liveries
+                </h3>
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-2.5">
                   {SKINS.map((s) => {
@@ -386,38 +383,40 @@ export const HangarScreen: React.FC<Props> = ({
                     return (
                       <button
                         key={s.id}
+                        type="button"
                         onClick={() => (unlocked ? onSelectSkin(s.id) : onUnlockSkin(s.id))}
                         disabled={!unlocked && !canAfford}
-                        className={`rounded-xl border p-3 text-left transition-all cursor-pointer ${
+                        className={`min-h-[44px] rounded-xl border p-3 text-left cursor-pointer ${
                           isSel
-                            ? 'panel border-sky-400/55 shadow-[0_0_18px_-6px_rgba(56,189,248,0.4)]'
+                            ? 'bg-[#132036] border-sky-400'
                             : unlocked
                               ? 'panel-subtle panel-hover'
                               : canAfford
-                                ? 'panel-subtle border-amber-400/35 hover:border-amber-400/60'
+                                ? 'panel-subtle border-amber-400/45'
                                 : 'panel-subtle opacity-55 cursor-not-allowed'
                         }`}
                       >
-                        <div className="flex items-center justify-between mb-2">
-                          <AircraftIcon aircraftId={selected.id} skinId={s.id} size={52} />
-                          <span
-                            className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full ${
-                              isSel
-                                ? 'bg-sky-500/20 text-sky-300'
-                                : unlocked
-                                  ? 'bg-slate-800 text-ash'
-                                  : 'bg-amber-500/15 text-amber-300'
-                            }`}
-                          >
-                            {unlocked ? (isSel ? 'ACTIVE' : 'EQUIP') : `\u20b9 ${s.cost}`}
-                          </span>
+                        <div className="flex items-center justify-between gap-2 mb-2">
+                          <AircraftIcon aircraftId={selected.id} skinId={s.id} size={54} />
+                          {isSel ? (
+                            <span className="badge badge-ice">
+                              <Check className="w-3 h-3" />
+                              <span>Active</span>
+                            </span>
+                          ) : unlocked ? (
+                            <span className="text-xs font-mono text-ash">Apply</span>
+                          ) : (
+                            <span className="text-xs font-mono text-amber-300">
+                              &#x20b9; {s.cost}
+                            </span>
+                          )}
                         </div>
                         <div className="font-display font-bold text-xs text-bone">{s.name}</div>
                       </button>
                     );
                   })}
                 </div>
-              </div>
+              </section>
             </div>
           </div>
         </div>

@@ -172,8 +172,8 @@ export const AircraftIcon: React.FC<Props> = ({
         width={size}
         height={size * 0.78}
         viewBox="0 0 120 84"
-        style={animated ? { animation: 'jetFloat 3.6s ease-in-out infinite' } : undefined}
-        className="overflow-visible"
+        aria-hidden="true"
+        className={`overflow-visible ${animated ? 'jet-hover' : ''}`}
       >
         <defs>
           <radialGradient id={`glow-${uid}`} cx="50%" cy="50%" r="50%">
@@ -199,13 +199,7 @@ export const AircraftIcon: React.FC<Props> = ({
         <ellipse cx="63" cy="49" rx="44" ry="15" fill="rgba(0,0,0,0.34)" />
 
         {/* Afterburner exhaust plumes */}
-        <g
-          style={
-            animated
-              ? { transformOrigin: '60px 63px', animation: 'burnerFlicker 0.24s ease-in-out infinite' }
-              : undefined
-          }
-        >
+        <g className={animated ? 'burner-plume' : undefined}>
           {twinEngine ? (
             <>
               <path d="M54.5 62 L57.2 78 L60 62 Z" fill={`url(#plume-${uid})`} />

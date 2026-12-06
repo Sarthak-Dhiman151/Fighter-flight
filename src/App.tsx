@@ -290,7 +290,11 @@ export default function App() {
 
       {/* toast */}
       {toast && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] panel border-amber-400/50 text-amber-200 font-display font-bold tracking-wide text-sm px-5 py-2.5 rounded-full shadow-2xl animate-[fadeIn_0.25s_ease] pointer-events-none">
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] panel border-amber-400/50 text-amber-200 font-display font-bold text-sm px-5 py-2.5 rounded-lg toast-enter pointer-events-none"
+        >
           {toast}
         </div>
       )}

@@ -347,13 +347,14 @@ export const GameCanvas: React.FC<Props> = ({ mode, userData, paused, onGameOver
 
       {/* Top-right Pause Button */}
       <button
+        type="button"
         onPointerDown={(e) => { e.stopPropagation(); handlePause(); }}
         style={{
           top: 'calc(0.75rem + env(safe-area-inset-top, 0px))',
           right: 'calc(0.75rem + env(safe-area-inset-right, 0px))',
           touchAction: 'none',
         }}
-        className="absolute z-30 w-10 h-10 rounded-lg bg-void/75 backdrop-blur-md border border-steel-blue/30 text-bone/85 hover:bg-void/90 hover:border-ice/50 active:scale-92 transition flex items-center justify-center shadow-[0_4px_14px_rgba(0,0,0,0.45)]"
+        className="absolute z-30 w-11 h-11 rounded-lg bg-void/85 border border-steel-blue/40 text-bone/90 active:scale-95 transition-transform flex items-center justify-center shadow-lg"
         aria-label="Pause"
       >
         <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
@@ -377,13 +378,7 @@ export const GameCanvas: React.FC<Props> = ({ mode, userData, paused, onGameOver
             aria-label="Aircraft flight stick"
           >
             {/* Visual 136px tactical compass housing */}
-            <div
-              className={`relative w-[136px] h-[136px] rounded-full flex items-center justify-center transition-shadow duration-150 ${
-                stick.active
-                  ? 'shadow-[0_0_26px_rgba(90,138,191,0.32)]'
-                  : 'shadow-[0_6px_20px_rgba(0,0,0,0.5)]'
-              }`}
-            >
+            <div className="relative w-[136px] h-[136px] rounded-full flex items-center justify-center shadow-lg">
               <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 136 136">
                 {/* Outer armored bezel */}
                 <circle
@@ -449,8 +444,8 @@ export const GameCanvas: React.FC<Props> = ({ mode, userData, paused, onGameOver
 
               {/* Idle label */}
               {!stick.active && (
-                <span className="absolute bottom-3.5 text-[8px] tracking-[0.22em] font-mono font-bold text-ash/55 pointer-events-none">
-                  STEER
+                <span className="absolute bottom-3.5 text-[9px] font-mono font-bold text-ash/60 pointer-events-none">
+                  Steer
                 </span>
               )}
 
@@ -460,15 +455,16 @@ export const GameCanvas: React.FC<Props> = ({ mode, userData, paused, onGameOver
                   transform: `translate3d(${stick.dx}px, ${stick.dy}px, 0)`,
                   transition: stick.active ? 'none' : 'transform 140ms cubic-bezier(0.22, 1, 0.36, 1)',
                 }}
-                className={`relative w-[54px] h-[54px] rounded-full flex items-center justify-center pointer-events-none ${
+                className={`relative w-[54px] h-[54px] rounded-full flex items-center justify-center pointer-events-none shadow-lg ${
                   stick.active
-                    ? 'bg-gradient-to-b from-ice/55 to-steel-blue/70 border-2 border-ice-glow shadow-[0_0_16px_rgba(110,160,212,0.6)]'
-                    : 'bg-gradient-to-b from-slate-mid/85 to-void-light/90 border border-ice/45 shadow-[0_4px_12px_rgba(0,0,0,0.65)]'
+                    ? 'bg-steel-light border-2 border-ice-glow'
+                    : 'bg-steel border border-ice/50'
                 }`}
               >
-                <div className="w-7 h-7 rounded-full border border-bone/25 flex items-center justify-center">
-                  <div className={`w-2 h-2 rounded-full ${stick.active ? 'bg-bone shadow-[0_0_6px_#fff]' : 'bg-ice/75'}`} />
-                </div>
+                <svg className="w-7 h-7" viewBox="0 0 28 28" aria-hidden="true">
+                  <circle cx="14" cy="14" r="12" fill="none" stroke="rgba(241,245,249,0.28)" strokeWidth="1.2" />
+                  <circle cx="14" cy="14" r="3.2" fill={stick.active ? '#f1f5f9' : '#38bdf8'} />
+                </svg>
               </div>
             </div>
           </div>
@@ -477,15 +473,14 @@ export const GameCanvas: React.FC<Props> = ({ mode, userData, paused, onGameOver
 
           {/* PRIMARY ANCHOR: BOOST (Afterburner) */}
           <button
+            type="button"
             onPointerDown={onBoostDown}
             onPointerUp={onBoostRelease}
             onPointerCancel={onBoostRelease}
             onLostPointerCapture={onBoostRelease}
             style={actionPos(1.15, 1.0)}
-            className={`absolute z-20 w-[82px] h-[82px] rounded-full backdrop-blur-md flex flex-col items-center justify-center transition-transform duration-75 ${
-              boostActive
-                ? 'scale-95 bg-ice/30 shadow-[0_0_24px_rgba(90,200,250,0.45)]'
-                : 'bg-void/75 shadow-[0_6px_20px_rgba(0,0,0,0.55)]'
+            className={`absolute z-20 w-[82px] h-[82px] rounded-full flex flex-col items-center justify-center transition-transform duration-75 shadow-lg ${
+              boostActive ? 'scale-95 bg-[#162d4a]' : 'bg-void/85'
             }`}
             aria-label="Afterburner Boost"
           >
@@ -510,19 +505,18 @@ export const GameCanvas: React.FC<Props> = ({ mode, userData, paused, onGameOver
             >
               <path d="M12 2C9.2 6.1 7 9.4 7 13.2A5 5 0 0 0 17 13.2C17 9.4 14.8 6.1 12 2zm0 16.2a2.6 2.6 0 0 1-2.6-2.6c0-1.9 1.1-3.5 2.6-5.6 1.5 2.1 2.6 3.7 2.6 5.6A2.6 2.6 0 0 1 12 18.2z" />
             </svg>
-            <span className={`mt-0.5 text-[9px] font-black tracking-[0.14em] font-mono ${boostActive ? 'text-bone' : 'text-ice-glow'}`}>
-              BOOST
+            <span className={`mt-0.5 text-[9px] font-bold font-mono ${boostActive ? 'text-bone' : 'text-ice-glow'}`}>
+              Boost
             </span>
           </button>
 
           {/* ARC SLOT 1 (Horizontal neighbor): FLARE (IR Countermeasures) */}
           <button
+            type="button"
             onPointerDown={(e) => { e.stopPropagation(); fireFlare(); }}
             style={actionPos(7.35, 1.0)}
-            className={`absolute z-20 w-16 h-16 rounded-full bg-void/75 backdrop-blur-md flex flex-col items-center justify-center active:scale-92 transition ${
-              flareReady
-                ? 'shadow-[0_0_16px_rgba(245,158,11,0.26)]'
-                : 'opacity-80 shadow-[0_4px_14px_rgba(0,0,0,0.45)]'
+            className={`absolute z-20 w-16 h-16 rounded-full bg-void/85 flex flex-col items-center justify-center active:scale-95 transition-transform shadow-lg ${
+              flareReady ? '' : 'opacity-80'
             }`}
             aria-label="Deploy defensive flares"
           >
@@ -547,22 +541,23 @@ export const GameCanvas: React.FC<Props> = ({ mode, userData, paused, onGameOver
             >
               <path d="M12 2l1.6 4.4L18 8l-4.4 1.6L12 14l-1.6-4.4L6 8l4.4-1.6L12 2zm6 11l.9 2.2L21 16l-2.1.8L18 19l-.9-2.2L15 16l2.1-.8L18 13zM6.5 14l1 2.5L10 17.5l-2.5 1-1 2.5-1-2.5L3 17.5l2.5-1 1-2.5z" />
             </svg>
-            <span className={`mt-0.5 text-[8px] font-black tracking-[0.12em] font-mono ${flareReady ? 'text-amber' : 'text-ash/75'}`}>
-              {flareReady ? 'FLARE' : `${(hud?.flareCooldownLeft || 0).toFixed(1)}s`}
+            <span className={`mt-0.5 text-[9px] font-bold font-mono ${flareReady ? 'text-amber' : 'text-ash/75'}`}>
+              {flareReady ? 'Flare' : `${(hud?.flareCooldownLeft || 0).toFixed(1)}s`}
             </span>
           </button>
 
           {/* ARC SLOT 2 (Diagonal upper): SPECIAL ABILITY */}
           <button
+            type="button"
             onPointerDown={(e) => { e.stopPropagation(); useAbility(); }}
             disabled={isPassiveAbility}
             style={actionPos(6.55, 5.75)}
-            className={`absolute z-20 w-16 h-16 rounded-full bg-void/75 backdrop-blur-md flex flex-col items-center justify-center transition ${
+            className={`absolute z-20 w-16 h-16 rounded-full bg-void/85 flex flex-col items-center justify-center transition-transform shadow-lg ${
               isPassiveAbility
                 ? 'opacity-55 cursor-default'
                 : abilityReady
-                  ? 'active:scale-92 shadow-[0_0_16px_rgba(74,222,128,0.28)]'
-                  : 'opacity-80 active:scale-95 shadow-[0_4px_14px_rgba(0,0,0,0.45)]'
+                  ? 'active:scale-95'
+                  : 'opacity-80 active:scale-95'
             }`}
             aria-label="Aircraft Special Ability"
           >
@@ -584,12 +579,12 @@ export const GameCanvas: React.FC<Props> = ({ mode, userData, paused, onGameOver
               <AbilityGlyph abilityId={abilityId} />
             </span>
             <span
-              className={`mt-0.5 text-[8px] font-black tracking-[0.1em] font-mono ${
+              className={`mt-0.5 text-[9px] font-bold font-mono ${
                 isPassiveAbility ? 'text-ice/80' : abilityReady ? 'text-green-400' : 'text-ash/75'
               }`}
             >
               {isPassiveAbility
-                ? 'PASSIVE'
+                ? 'Auto'
                 : abilityReady
                   ? shortAbilityTag(abilityId)
                   : `${Math.ceil(hud?.abilityCooldownLeft || 0)}s`}
@@ -598,15 +593,16 @@ export const GameCanvas: React.FC<Props> = ({ mode, userData, paused, onGameOver
 
           {/* ARC SLOT 3 (Above Boost): AIRBRAKE (High-G tight turn) */}
           <button
+            type="button"
             onPointerDown={onBrakeDown}
             onPointerUp={onBrakeRelease}
             onPointerCancel={onBrakeRelease}
             onLostPointerCapture={onBrakeRelease}
             style={actionPos(1.45, 6.85)}
-            className={`absolute z-20 w-[54px] h-[54px] rounded-full backdrop-blur-md border flex flex-col items-center justify-center transition-transform duration-75 ${
+            className={`absolute z-20 w-[54px] h-[54px] rounded-full border flex flex-col items-center justify-center transition-transform duration-75 shadow-lg ${
               brakeActive
-                ? 'scale-94 bg-ember/30 border-ember-glow text-bone shadow-[0_0_16px_rgba(217,96,32,0.45)]'
-                : 'bg-void/75 border-steel-blue/35 text-ash shadow-[0_4px_14px_rgba(0,0,0,0.45)]'
+                ? 'scale-95 bg-[#3d1c10] border-ember-glow text-bone'
+                : 'bg-void/85 border-steel-blue/40 text-ash'
             }`}
             aria-label="Airbrake"
           >
@@ -614,7 +610,7 @@ export const GameCanvas: React.FC<Props> = ({ mode, userData, paused, onGameOver
               <path d="M7 7l5 5 5-5" />
               <path d="M7 13l5 5 5-5" />
             </svg>
-            <span className="text-[7px] font-black tracking-[0.12em] font-mono">BRAKE</span>
+            <span className="text-[8px] font-bold font-mono">Brake</span>
           </button>
         </>
       )}

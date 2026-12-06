@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
+  Check,
   Gauge,
   Smartphone,
   Volume2,
@@ -20,69 +21,59 @@ interface Props {
 const STICK_LAYOUTS: { id: JoystickSide; label: string; desc: string }[] = [
   {
     id: 'left',
-    label: 'Left Stick · Right Deck',
-    desc: 'Fixed flight stick on the left; Boost, Flare, Special & Brake arc on the right.',
+    label: 'Left stick · Right buttons',
+    desc: 'Flight stick on the left; Boost, Flare, Special & Brake arc on the right.',
   },
   {
     id: 'right',
-    label: 'Right Stick · Left Deck',
-    desc: 'Mirrored cockpit: fixed flight stick on the right; action buttons on the left.',
+    label: 'Right stick · Left buttons',
+    desc: 'Mirrored cockpit: flight stick on the right; action buttons on the left.',
   },
 ];
 
-function LayoutPreview({ side, active }: { side: JoystickSide; active: boolean }) {
-  const stickLeft = side === 'left';
+function CockpitDiagram({ side }: { side: JoystickSide }) {
+  const stickX = side === 'left' ? 28 : 132;
+  const btnPrimaryX = side === 'left' ? 134 : 26;
+  const btnArcX = side === 'left' ? 114 : 46;
   return (
-    <div
-      className={`w-full h-14 rounded-lg border flex items-end justify-between px-3 pb-2 relative overflow-hidden ${
-        active ? 'bg-slate-950/90 border-sky-400/35' : 'bg-slate-950/60 border-white/8'
-      }`}
+    <svg
+      viewBox="0 0 160 48"
+      aria-hidden="true"
+      className="w-full h-12 rounded-lg bg-void-light border border-white/10"
     >
-      {/* Left side */}
-      {stickLeft ? (
-        <div className="w-7 h-7 rounded-full border-2 border-sky-400/80 flex items-center justify-center">
-          <div className="w-2.5 h-2.5 rounded-full bg-sky-300" />
-        </div>
-      ) : (
-        <div className="flex items-end gap-1">
-          <div className="w-4 h-4 rounded-full bg-amber-400/70" />
-          <div className="w-5 h-5 rounded-full bg-sky-400/80" />
-        </div>
-      )}
+      {/* Flight stick ring + knob */}
+      <circle cx={stickX} cy="26" r="13" fill="none" stroke="#38bdf8" strokeWidth="1.6" />
+      <circle cx={stickX} cy="26" r="4.5" fill="#7dd3fc" />
 
-      <span className="text-[9px] font-mono text-fog/60 self-center">HUD</span>
-
-      {/* Right side */}
-      {stickLeft ? (
-        <div className="flex items-end gap-1">
-          <div className="w-4 h-4 rounded-full bg-amber-400/70" />
-          <div className="w-5 h-5 rounded-full bg-sky-400/80" />
-        </div>
-      ) : (
-        <div className="w-7 h-7 rounded-full border-2 border-sky-400/80 flex items-center justify-center">
-          <div className="w-2.5 h-2.5 rounded-full bg-sky-300" />
-        </div>
-      )}
-    </div>
+      {/* Action cluster */}
+      <circle cx={btnPrimaryX} cy="28" r="8" fill="#1e3a5f" stroke="#38bdf8" strokeWidth="1.4" />
+      <circle cx={btnArcX} cy="30" r="5.5" fill="#3b2610" stroke="#f59e0b" strokeWidth="1.3" />
+      <circle cx={btnArcX + (side === 'left' ? 5 : -5)} cy="16" r="5" fill="#143326" stroke="#22c55e" strokeWidth="1.2" />
+    </svg>
   );
 }
 
-function Slider({
+function SliderField({
+  id,
   label,
   value,
   onChange,
 }: {
+  id: string;
   label: string;
   value: number;
   onChange: (v: number) => void;
 }) {
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2">
       <div className="flex justify-between text-xs">
-        <span className="text-ash font-medium">{label}</span>
+        <label htmlFor={id} className="text-ash font-medium">
+          {label}
+        </label>
         <span className="text-sky-300 font-mono font-bold">{Math.round(value * 100)}%</span>
       </div>
       <input
+        id={id}
         type="range"
         min={0}
         max={1}
@@ -109,93 +100,102 @@ export const SettingsScreen: React.FC<Props> = ({ userData, onUpdate, onReset, o
   const activeSideDesc = STICK_LAYOUTS.find((l) => l.id === activeSide)?.desc || '';
 
   return (
-    <div className="w-full h-full bg-void flex flex-col anim-screen">
+    <div className="w-full h-full bg-void flex flex-col">
       {/* Header */}
-      <header className="safe-header flex items-center justify-between border-b border-sky-400/15 bg-void-light/90 backdrop-blur-md">
+      <header className="safe-header bar-material flex items-center justify-between border-b border-white/10">
         <div className="flex items-center gap-3">
           <button
+            type="button"
             onClick={onBack}
-            className="btn-ghost px-3.5 py-2 rounded-lg text-xs inline-flex items-center gap-1.5"
+            className="btn-ghost min-h-[44px] px-3.5 py-2 rounded-lg text-sm inline-flex items-center gap-1.5"
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>MENU</span>
+            <ArrowLeft className="w-4 h-4" />
+            <span>Back</span>
           </button>
-          <div>
-            <h1 className="font-display text-lg sm:text-xl font-bold tracking-wider text-bone uppercase leading-none">
-              System Configuration
-            </h1>
-            <p className="text-[11px] text-fog hidden sm:block mt-0.5">
-              Audio levels, mobile cockpit ergonomics, graphics, and save data
-            </p>
-          </div>
+          <h1 className="font-display text-xl font-bold text-bone leading-none">
+            Settings
+          </h1>
         </div>
       </header>
 
       <div className="safe-body flex-1 overflow-y-auto pt-4">
         <div className="max-w-lg mx-auto space-y-4">
           {/* Audio */}
-          <section className="panel rounded-2xl p-4 sm:p-5 space-y-4">
+          <section aria-labelledby="audio-heading" className="panel rounded-xl p-4 sm:p-5 space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Volume2 className="w-4 h-4 text-sky-400" />
-                <h2 className="font-display text-xs font-bold text-ash uppercase tracking-[0.18em]">
-                  Audio Mix
+                <Volume2 className="w-4 h-4 text-sky-300" />
+                <h2 id="audio-heading" className="font-display text-base font-bold text-bone">
+                  Audio
                 </h2>
               </div>
               <button
+                type="button"
                 onClick={() => {
                   audio.unlock();
                   audio.uiClick();
                   haptics.ui();
                 }}
-                className="btn-ghost text-[11px] px-3 py-1 rounded-lg"
+                className="btn-ghost min-h-[40px] text-xs px-3 py-1.5 rounded-lg"
               >
-                TEST TONE
+                Play test tone
               </button>
             </div>
 
-            <Slider
-              label="Sound Effects"
+            <SliderField
+              id="sfx-volume"
+              label="Sound effects"
               value={userData.settings.sfxVolume}
               onChange={(v) => set({ sfxVolume: v })}
             />
-            <Slider
-              label="Background Music"
+            <SliderField
+              id="music-volume"
+              label="Background music"
               value={userData.settings.musicVolume}
               onChange={(v) => set({ musicVolume: v })}
             />
           </section>
 
           {/* Cockpit Layout & Haptics */}
-          <section className="panel rounded-2xl p-4 sm:p-5 space-y-4">
+          <section aria-labelledby="cockpit-heading" className="panel rounded-xl p-4 sm:p-5 space-y-4">
             <div className="space-y-3">
               <div className="flex items-center gap-2">
-                <Smartphone className="w-4 h-4 text-amber-400" />
-                <h2 className="font-display text-xs font-bold text-ash uppercase tracking-[0.18em]">
-                  Mobile Cockpit Layout
+                <Smartphone className="w-4 h-4 text-amber-300" />
+                <h2 id="cockpit-heading" className="font-display text-base font-bold text-bone">
+                  Touch cockpit
                 </h2>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div
+                role="radiogroup"
+                aria-labelledby="cockpit-heading"
+                className="grid sm:grid-cols-2 gap-3"
+              >
                 {STICK_LAYOUTS.map((layout) => {
                   const isActive = activeSide === layout.id;
                   return (
                     <button
                       key={layout.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={isActive}
                       onClick={() => {
                         set({ joystickSide: layout.id });
                         audio.uiClick();
                         haptics.ui();
                       }}
-                      className={`p-3 rounded-xl text-left border transition-all cursor-pointer space-y-2 ${
+                      className={`min-h-[44px] p-3 rounded-xl text-left border cursor-pointer space-y-2 ${
                         isActive
-                          ? 'bg-sky-500/15 border-sky-400/55 shadow-[0_0_18px_-6px_rgba(56,189,248,0.4)]'
+                          ? 'bg-[#132036] border-sky-400'
                           : 'panel-subtle panel-hover'
                       }`}
                     >
-                      <LayoutPreview side={layout.id} active={isActive} />
-                      <div className={`font-display text-xs font-bold ${isActive ? 'text-sky-200' : 'text-bone'}`}>
-                        {layout.label}
+                      <CockpitDiagram side={layout.id} />
+                      <div className="flex items-center justify-between gap-1.5">
+                        <span className="font-display text-xs font-bold text-bone">
+                          {layout.label}
+                        </span>
+                        {isActive && <Check className="w-3.5 h-3.5 text-sky-300 flex-shrink-0" />}
                       </div>
                     </button>
                   );
@@ -209,105 +209,119 @@ export const SettingsScreen: React.FC<Props> = ({ userData, onUpdate, onReset, o
 
             <div className="flex items-center justify-between gap-4">
               <div>
-                <div className="font-display text-sm font-bold text-bone">Tactile Haptics</div>
-                <div className="text-xs text-fog">Vibration feedback on hits, flares &amp; missile chains.</div>
+                <div className="font-display text-sm font-bold text-bone">Haptic vibration</div>
+                <div className="text-xs text-fog">Feedback on hits, flares, and missile chains.</div>
               </div>
               <button
+                type="button"
+                role="switch"
+                aria-checked={userData.settings.haptics}
                 onClick={() => {
                   const next = !userData.settings.haptics;
                   set({ haptics: next });
                   audio.uiClick();
                   if (next) haptics.ui();
                 }}
-                className={`px-4 py-2 rounded-lg font-display text-xs font-bold transition-all cursor-pointer ${
+                className={`min-h-[44px] px-4 py-2 rounded-lg font-display text-xs font-bold cursor-pointer ${
                   userData.settings.haptics
-                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/45'
+                    ? 'badge badge-ok text-xs px-4 py-2'
                     : 'btn-ghost'
                 }`}
               >
-                {userData.settings.haptics ? 'ENABLED' : 'OFF'}
+                {userData.settings.haptics ? 'On' : 'Off'}
               </button>
             </div>
           </section>
 
-          {/* Graphics Quality */}
-          <section className="panel rounded-2xl p-4 sm:p-5 space-y-3">
+          {/* Visual Quality */}
+          <section aria-labelledby="quality-heading" className="panel rounded-xl p-4 sm:p-5 space-y-3">
             <div className="flex items-center gap-2">
-              <Gauge className="w-4 h-4 text-emerald-400" />
-              <h2 className="font-display text-xs font-bold text-ash uppercase tracking-[0.18em]">
-                Visual Quality
+              <Gauge className="w-4 h-4 text-emerald-300" />
+              <h2 id="quality-heading" className="font-display text-base font-bold text-bone">
+                Graphics quality
               </h2>
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5">
+            <div
+              role="radiogroup"
+              aria-labelledby="quality-heading"
+              className="grid grid-cols-2 gap-2.5"
+            >
               {(['high', 'low'] as const).map((q) => {
                 const isActive = userData.settings.quality === q;
                 return (
                   <button
                     key={q}
+                    type="button"
+                    role="radio"
+                    aria-checked={isActive}
                     onClick={() => {
                       set({ quality: q });
                       audio.uiClick();
                       haptics.ui();
                     }}
-                    className={`py-2.5 px-4 rounded-xl font-display text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                    className={`min-h-[44px] py-2.5 px-4 rounded-xl font-display text-sm font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer ${
                       isActive
-                        ? 'bg-sky-500/20 text-sky-200 border border-sky-400/50'
+                        ? 'bg-[#132036] text-sky-200 border border-sky-400'
                         : 'panel-subtle panel-hover text-ash'
                     }`}
                   >
-                    {q === 'high' ? 'High Fidelity' : 'Battery Saver'}
+                    {isActive && <Check className="w-3.5 h-3.5 text-sky-300" />}
+                    <span>{q === 'high' ? 'High' : 'Battery saver'}</span>
                   </button>
                 );
               })}
             </div>
             <p className="text-xs text-fog">
-              Battery Saver reduces heavy smoke particles and weather effects on older devices.
+              Battery saver lowers particle density and rain effects on older phones.
             </p>
           </section>
 
-          {/* Danger Zone */}
-          <section className="panel rounded-2xl p-4 sm:p-5 border-red-500/25 space-y-3">
+          {/* Save Data */}
+          <section aria-labelledby="save-heading" className="panel rounded-xl p-4 sm:p-5 border-red-500/30 space-y-3">
             <div className="flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 text-red-400" />
-              <h2 className="font-display text-xs font-bold text-red-300 uppercase tracking-[0.18em]">
-                Danger Zone
+              <h2 id="save-heading" className="font-display text-base font-bold text-red-200">
+                Save data
               </h2>
             </div>
-            <p className="text-xs text-ash/80">
-              Permanently wipes coins, unlocked fighters, liveries, upgrades, and career records.
+            <p className="text-xs text-ash">
+              Erases coins, unlocked fighters, liveries, upgrades, and career records permanently.
             </p>
 
             {!confirmReset ? (
               <button
+                type="button"
                 onClick={() => setConfirmReset(true)}
-                className="btn-danger text-xs px-4 py-2.5 rounded-lg"
+                className="btn-danger min-h-[44px] text-xs px-4 py-2.5 rounded-lg"
               >
-                RESET SAVE DATA
+                Reset save data
               </button>
             ) : (
               <div className="flex items-center gap-2.5 flex-wrap pt-1">
                 <button
+                  type="button"
                   onClick={() => {
                     setConfirmReset(false);
                     onReset();
                   }}
-                  className="btn-danger text-xs px-4 py-2.5 rounded-lg"
+                  className="btn-danger min-h-[44px] text-xs px-4 py-2.5 rounded-lg"
                 >
-                  CONFIRM PERMANENT WIPE
+                  Erase all progress
                 </button>
                 <button
+                  type="button"
                   onClick={() => setConfirmReset(false)}
-                  className="btn-ghost text-xs px-4 py-2.5 rounded-lg"
+                  className="btn-ghost min-h-[44px] text-xs px-4 py-2.5 rounded-lg"
                 >
-                  CANCEL
+                  Keep data
                 </button>
               </div>
             )}
           </section>
 
-          <footer className="text-[11px] text-fog/65 leading-relaxed text-center pb-2">
-            <span className="font-display font-bold text-ash">AKASH RAKSHAK</span> &mdash; Original arcade missile-evasion flight game inspired by Indian Air Force squadrons.
+          <footer className="text-xs text-fog leading-relaxed text-center pb-2">
+            <strong className="font-display text-ash">Akash Rakshak</strong> &mdash; Original arcade missile-evasion flight game inspired by Indian Air Force squadrons.
           </footer>
         </div>
       </div>
