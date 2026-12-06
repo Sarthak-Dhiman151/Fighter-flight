@@ -1,5 +1,6 @@
 import { audio } from '../game/audio';
-import { UserData } from '../game/types';
+import { haptics } from '../game/platform';
+import { TouchControlMode, UserData } from '../game/types';
 
 interface Props {
   userData: UserData;
@@ -8,9 +9,16 @@ interface Props {
   onBack: () => void;
 }
 
+const TOUCH_MODES: { id: TouchControlMode; label: string; desc: string }[] = [
+  { id: 'joystick', label: 'Joystick', desc: 'Floating virtual thumbstick on the left side.' },
+  { id: 'split', label: 'Bank Buttons', desc: 'Dedicated left / right banking buttons.' },
+  { id: 'follow', label: 'Touch Follow', desc: 'Jet banks smoothly toward your touch position.' },
+];
+
 export const SettingsScreen: React.FC<Props> = ({ userData, onUpdate, onReset, onBack }) => {
   const set = (patch: Partial<UserData['settings']>) => {
     const next = { ...userData, settings: { ...userData.settings, ...patch } };
+    haptics.enabled = next.settings.haptics;
     onUpdate(next);
     audio.setVolumes(next.settings.sfxVolume, next.settings.musicVolume);
   };
@@ -33,10 +41,13 @@ export const SettingsScreen: React.FC<Props> = ({ userData, onUpdate, onReset, o
     </div>
   );
 
+  const activeTouch = userData.settings.touchControl || 'joystick';
+  const activeTouchDesc = TOUCH_MODES.find((m) => m.id === activeTouch)?.desc || '';
+
   return (
     <div className="w-full h-full bg-void flex flex-col">
       {/* Header */}
-      <div className="flex items-center justify-between px-5 py-3 border-b border-steel-blue/10 bg-void-light/80">
+      <div className="safe-header flex items-center justify-between border-b border-steel-blue/10 bg-void-light/80">
         <div className="flex items-center gap-4">
           <button onClick={onBack} className="btn-ghost px-4 py-1.5 rounded text-xs">BACK</button>
           <h1 className="text-lg font-bold tracking-wider text-bone uppercase">Config</h1>
@@ -44,7 +55,7 @@ export const SettingsScreen: React.FC<Props> = ({ userData, onUpdate, onReset, o
         <div className="w-10" />
       </div>
 
-      <div className="flex-1 overflow-y-auto p-5">
+      <div className="safe-body flex-1 overflow-y-auto pt-5">
         <div className="max-w-md mx-auto space-y-5">
           {/* Audio */}
           <div className="panel rounded-lg p-4 space-y-1">
@@ -55,11 +66,61 @@ export const SettingsScreen: React.FC<Props> = ({ userData, onUpdate, onReset, o
             <Slider label="Sound Effects" value={userData.settings.sfxVolume} onChange={(v) => set({ sfxVolume: v })} />
             <Slider label="Music" value={userData.settings.musicVolume} onChange={(v) => set({ musicVolume: v })} />
             <button
-              onClick={() => { audio.unlock(); audio.uiClick(); }}
+              onClick={() => { audio.unlock(); audio.uiClick(); haptics.ui(); }}
               className="text-[10px] text-ice/60 hover:text-ice underline transition-colors"
             >
               Test sound
             </button>
+          </div>
+
+          {/* Touch & Haptics */}
+          <div className="panel rounded-lg p-4 space-y-4">
+            <div>
+              <div className="flex items-center gap-2 mb-3">
+                <div className="w-1 h-3 bg-amber-dim rounded-sm" />
+                <h2 className="text-[10px] font-bold text-fog uppercase tracking-[0.2em] font-mono">Flight Controls (Touch)</h2>
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                {TOUCH_MODES.map((m) => (
+                  <button
+                    key={m.id}
+                    onClick={() => { set({ touchControl: m.id }); audio.uiClick(); haptics.ui(); }}
+                    className={`px-2 py-2 rounded text-xs font-bold transition-all ${
+                      activeTouch === m.id
+                        ? 'bg-ice/20 text-ice border border-ice/30'
+                        : 'bg-slate-dark text-fog border border-steel-blue/10 hover:bg-void-light'
+                    }`}
+                  >
+                    {m.label}
+                  </button>
+                ))}
+              </div>
+              <p className="text-[10px] text-fog/50 mt-2">{activeTouchDesc}</p>
+            </div>
+
+            <div className="section-line" />
+
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-xs font-bold text-bone">Tactile Haptics</div>
+                <div className="text-[10px] text-fog/50">Vibration feedback on hits, flares &amp; chains.</div>
+              </div>
+              <button
+                onClick={() => {
+                  const next = !userData.settings.haptics;
+                  set({ haptics: next });
+                  audio.uiClick();
+                  if (next) haptics.ui();
+                }}
+                className={`px-4 py-1.5 rounded text-xs font-bold transition-all ${
+                  userData.settings.haptics
+                    ? 'bg-ok/20 text-green-400 border border-ok/40'
+                    : 'bg-slate-dark text-fog border border-steel-blue/10'
+                }`}
+              >
+                {userData.settings.haptics ? 'ON' : 'OFF'}
+              </button>
+            </div>
           </div>
 
           {/* Performance */}
@@ -72,7 +133,7 @@ export const SettingsScreen: React.FC<Props> = ({ userData, onUpdate, onReset, o
               {(['high', 'low'] as const).map((q) => (
                 <button
                   key={q}
-                  onClick={() => set({ quality: q })}
+                  onClick={() => { set({ quality: q }); audio.uiClick(); haptics.ui(); }}
                   className={`px-4 py-2 rounded text-xs font-bold transition-all ${
                     userData.settings.quality === q ? 'bg-ice/20 text-ice border border-ice/20' : 'bg-slate-dark text-fog border border-steel-blue/10 hover:bg-void-light'
                   }`}

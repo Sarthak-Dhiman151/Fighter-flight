@@ -2,9 +2,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { GameCanvas } from './game/GameCanvas';
 import { RunResult } from './game/engine/game';
 import { ACHIEVEMENTS, AIRCRAFT_MAP } from './game/constants';
-import { aircraftCost, loadData, resetData, saveData, skinCost, upgradeCost } from './game/storage';
+import { aircraftCost, hydrateNativeData, loadData, resetData, saveData, skinCost, upgradeCost } from './game/storage';
 import { GameMode, RunStats, Screen, UserData } from './game/types';
 import { audio } from './game/audio';
+import { haptics, initNativeShell, registerNativeLifecycle } from './game/platform';
 import { MenuScreen } from './components/MenuScreen';
 import { HangarScreen } from './components/HangarScreen';
 import { AchievementsScreen } from './components/AchievementsScreen';
@@ -23,9 +24,15 @@ export default function App() {
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<number | null>(null);
 
-  // keep userData in sync with engine result updates
+  // keep refs in sync with engine & native lifecycle listeners
   const dataRef = useRef(userData);
   dataRef.current = userData;
+  const screenRef = useRef(screen);
+  screenRef.current = screen;
+  const pausedRef = useRef(paused);
+  pausedRef.current = paused;
+  const runResultRef = useRef(runResult);
+  runResultRef.current = runResult;
 
   const persist = useCallback((next: UserData) => {
     setUserData(next);
@@ -40,12 +47,66 @@ export default function App() {
 
   useEffect(() => {
     audio.setVolumes(userData.settings.sfxVolume, userData.settings.musicVolume);
-  }, [userData.settings.sfxVolume, userData.settings.musicVolume]);
+    haptics.enabled = userData.settings.haptics;
+  }, [userData.settings.sfxVolume, userData.settings.musicVolume, userData.settings.haptics]);
+
+  // Native shell setup, SharedPreferences hydration, and Android back/lifecycle hooks
+  useEffect(() => {
+    void initNativeShell();
+    void hydrateNativeData().then((nativeData) => {
+      if (nativeData) {
+        setUserData(nativeData);
+      }
+    });
+
+    const unregister = registerNativeLifecycle({
+      onBack: () => {
+        const curScreen = screenRef.current;
+        if (curScreen === 'hangar' || curScreen === 'achievements' || curScreen === 'settings') {
+          audio.uiClick();
+          haptics.ui();
+          setScreen('menu');
+          return true;
+        }
+        if (curScreen === 'game') {
+          if (runResultRef.current) {
+            audio.uiClick();
+            haptics.ui();
+            setPaused(false);
+            setScreen('menu');
+            return true;
+          }
+          if (pausedRef.current) {
+            audio.uiClick();
+            haptics.ui();
+            setPaused(false);
+            return true;
+          }
+          setPaused(true);
+          return true;
+        }
+        // On main menu: allow Android to exit app cleanly
+        return false;
+      },
+      onBackground: () => {
+        if (screenRef.current === 'game' && !runResultRef.current) {
+          setPaused(true);
+        }
+        audio.suspend();
+      },
+      onForeground: () => {
+        audio.resumeContext();
+      },
+    });
+
+    return unregister;
+  }, []);
 
   // ---------- game flow ----------
   const startGame = useCallback(() => {
     audio.unlock();
     audio.uiClick();
+    haptics.ui();
     setRunResult(null);
     setNewAchievements([]);
     setPaused(false);
@@ -99,23 +160,31 @@ export default function App() {
   }, []);
 
   // ---------- hangar actions ----------
-  const selectAircraft = (id: string) => persist({ ...dataRef.current, selectedAircraft: id });
+  const selectAircraft = (id: string) => {
+    haptics.ui();
+    persist({ ...dataRef.current, selectedAircraft: id });
+  };
   const unlockAircraft = (id: string) => {
     const d = dataRef.current;
     const cost = aircraftCost(id);
     if (d.coins >= cost && !d.unlockedAircraft.includes(id)) {
       persist({ ...d, coins: d.coins - cost, unlockedAircraft: [...d.unlockedAircraft, id] });
       audio.unlockSound();
+      haptics.chain();
       showToast(`${AIRCRAFT_MAP[id].name} unlocked!`);
     }
   };
-  const selectSkin = (id: string) => persist({ ...dataRef.current, selectedSkin: id });
+  const selectSkin = (id: string) => {
+    haptics.ui();
+    persist({ ...dataRef.current, selectedSkin: id });
+  };
   const unlockSkin = (id: string) => {
     const d = dataRef.current;
     const cost = skinCost(id);
     if (d.coins >= cost && !d.unlockedSkins.includes(id)) {
       persist({ ...d, coins: d.coins - cost, unlockedSkins: [...d.unlockedSkins, id] });
       audio.unlockSound();
+      haptics.chain();
       showToast('Paint scheme unlocked!');
     }
   };
@@ -126,6 +195,7 @@ export default function App() {
     if (d.coins >= cost && level < 5) {
       persist({ ...d, coins: d.coins - cost, upgrades: { ...d.upgrades, [id]: level + 1 } });
       audio.unlockSound();
+      haptics.ability();
       showToast('Upgrade installed!');
     }
   };
@@ -139,6 +209,7 @@ export default function App() {
 
   const quitToMenu = () => {
     audio.uiClick();
+    haptics.ui();
     setPaused(false);
     setScreen('menu');
   };
@@ -150,11 +221,11 @@ export default function App() {
         <MenuScreen
           userData={userData}
           mode={mode}
-          onModeChange={(m) => { setMode(m); audio.uiClick(); }}
+          onModeChange={(m) => { setMode(m); audio.uiClick(); haptics.ui(); }}
           onPlay={startGame}
-          onHangar={() => { setScreen('hangar'); audio.uiClick(); }}
-          onAchievements={() => { setScreen('achievements'); audio.uiClick(); }}
-          onSettings={() => { setScreen('settings'); audio.uiClick(); }}
+          onHangar={() => { setScreen('hangar'); audio.uiClick(); haptics.ui(); }}
+          onAchievements={() => { setScreen('achievements'); audio.uiClick(); haptics.ui(); }}
+          onSettings={() => { setScreen('settings'); audio.uiClick(); haptics.ui(); }}
         />
       )}
 
@@ -166,16 +237,24 @@ export default function App() {
           onSelectSkin={selectSkin}
           onUnlockSkin={unlockSkin}
           onUpgrade={upgrade}
-          onBack={() => setScreen('menu')}
+          onBack={() => { setScreen('menu'); audio.uiClick(); haptics.ui(); }}
         />
       )}
 
       {screen === 'achievements' && (
-        <AchievementsScreen userData={userData} onBack={() => setScreen('menu')} />
+        <AchievementsScreen
+          userData={userData}
+          onBack={() => { setScreen('menu'); audio.uiClick(); haptics.ui(); }}
+        />
       )}
 
       {screen === 'settings' && (
-        <SettingsScreen userData={userData} onUpdate={persist} onReset={doReset} onBack={() => setScreen('menu')} />
+        <SettingsScreen
+          userData={userData}
+          onUpdate={persist}
+          onReset={doReset}
+          onBack={() => { setScreen('menu'); audio.uiClick(); haptics.ui(); }}
+        />
       )}
 
       {screen === 'game' && (
@@ -190,7 +269,7 @@ export default function App() {
           />
           {paused && !runResult && (
             <PauseOverlay
-              onResume={() => setPaused(false)}
+              onResume={() => { haptics.ui(); setPaused(false); }}
               onRestart={() => { setPaused(false); startGame(); }}
               onQuit={quitToMenu}
             />
@@ -202,7 +281,7 @@ export default function App() {
               newAchievements={newAchievements}
               onRetry={() => { setPaused(false); startGame(); }}
               onMenu={quitToMenu}
-              onHangar={() => { setPaused(false); setScreen('hangar'); }}
+              onHangar={() => { haptics.ui(); setPaused(false); setScreen('hangar'); }}
             />
           )}
         </div>

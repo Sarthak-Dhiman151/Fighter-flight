@@ -12,6 +12,8 @@ class InputManager {
   keys = new Set<string>();
   joystick: JoystickState = { active: false, dx: 0, dy: 0, mag: 0 };
   boostHeld = false;
+  touchLeft = false;
+  touchRight = false;
   abilityQueued = false;
   flareQueued = false;
   private pauseQueued = false;
@@ -33,10 +35,9 @@ class InputManager {
 
   private blur = () => {
     this.keys.clear();
-    this.boostHeld = false;
+    this.clearTouchControls();
     this.flareQueued = false;
     this.pauseQueued = false;
-    this.joystick.active = false;
   };
 
   attach() {
@@ -50,6 +51,14 @@ class InputManager {
     window.removeEventListener('keyup', this.keyup);
     window.removeEventListener('blur', this.blur);
     this.keys.clear();
+    this.clearTouchControls();
+  }
+
+  clearTouchControls() {
+    this.boostHeld = false;
+    this.touchLeft = false;
+    this.touchRight = false;
+    this.clearJoystick();
   }
 
   /** Update joystick from a drag vector (already in px). deadzone in px. */
@@ -95,10 +104,10 @@ class InputManager {
   }
 
   get left(): boolean {
-    return this.keys.has('KeyA') || this.keys.has('ArrowLeft');
+    return this.touchLeft || this.keys.has('KeyA') || this.keys.has('ArrowLeft');
   }
   get right(): boolean {
-    return this.keys.has('KeyD') || this.keys.has('ArrowRight');
+    return this.touchRight || this.keys.has('KeyD') || this.keys.has('ArrowRight');
   }
   get brake(): boolean {
     return this.keys.has('KeyS') || this.keys.has('ArrowDown');

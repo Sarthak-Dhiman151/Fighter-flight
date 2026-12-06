@@ -61,10 +61,10 @@ export class Missile {
     return Math.max(0, Math.min(1, this.age / this.lifetime));
   }
 
-  draw(ctx: CanvasRenderingContext2D, ox: number, oy: number, fogAlpha: number) {
+  draw(ctx: CanvasRenderingContext2D, ox: number, oy: number, fogAlpha: number, viewW = ctx.canvas.width, viewH = ctx.canvas.height) {
     const sx = this.x - ox;
     const sy = this.y - oy;
-    if (sx < -40 || sx > ctx.canvas.width + 40 || sy < -40 || sy > ctx.canvas.height + 40) return;
+    if (sx < -40 || sx > viewW + 40 || sy < -40 || sy > viewH + 40) return;
 
     ctx.save();
     ctx.globalAlpha = 1 - fogAlpha;

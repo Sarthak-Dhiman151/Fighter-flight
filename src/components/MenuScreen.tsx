@@ -31,7 +31,7 @@ export const MenuScreen: React.FC<Props> = ({ userData, mode, onModeChange, onPl
       />
       <div className="absolute inset-0 bg-gradient-to-b from-void/80 via-void/50 to-void" />
 
-      <div className="relative z-10 h-full flex flex-col items-center justify-between px-4 py-6 overflow-y-auto">
+      <div className="safe-screen relative z-10 h-full flex flex-col items-center justify-between overflow-y-auto">
         {/* Top bar */}
         <div className="w-full max-w-4xl flex items-center justify-between pt-2">
           <div className="flex items-center gap-2">

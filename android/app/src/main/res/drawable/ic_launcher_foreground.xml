@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Afterburner plume -->
+    <path
+        android:fillColor="#FF7F00"
+        android:pathData="M50,74 L54,85 L58,74 Z" />
+    <path
+        android:fillColor="#FFD166"
+        android:pathData="M51.8,74 L54,80.5 L56.2,74 Z" />
+
+    <!-- Delta main wings -->
+    <path
+        android:fillColor="#C7CCD1"
+        android:strokeColor="#5A8ABF"
+        android:strokeWidth="1"
+        android:pathData="M54,32 L28,63 L32,65 L49,56 L59,56 L76,65 L80,63 Z" />
+
+    <!-- Twin tail stabilizers -->
+    <path
+        android:fillColor="#E11D2E"
+        android:pathData="M48,58 L39,74 L44,73 L51,63 Z" />
+    <path
+        android:fillColor="#E11D2E"
+        android:pathData="M60,58 L69,74 L64,73 L57,63 Z" />
+
+    <!-- Fuselage -->
+    <path
+        android:fillColor="#DDE3EA"
+        android:strokeColor="#5A8ABF"
+        android:strokeWidth="1.2"
+        android:pathData="M54,23 L58,36 L58,71 L54,75 L50,71 L50,36 Z" />
+
+    <!-- Canopy -->
+    <path
+        android:fillColor="#6EA0D4"
+        android:pathData="M54,31 C56.2,31 56.8,37 56.8,41 C56.8,44 55.6,46 54,46 C52.4,46 51.2,44 51.2,41 C51.2,37 51.8,31 54,31 Z" />
+
+    <!-- IAF-inspired roundel -->
+    <path
+        android:fillColor="#0A7D3A"
+        android:pathData="M54,53.5 A3.6,3.6 0 1,1 53.99,53.5 Z" />
+    <path
+        android:fillColor="#FF7F00"
+        android:pathData="M54,55.2 A1.9,1.9 0 1,1 53.99,55.2 Z" />
+</vector>

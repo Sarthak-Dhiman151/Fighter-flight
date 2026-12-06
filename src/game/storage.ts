@@ -1,5 +1,6 @@
 import { AIRCRAFT, SKINS, UPGRADES } from './constants';
-import { UserData } from './types';
+import { nativeStorage } from './platform';
+import { TouchControlMode, UserData } from './types';
 
 const KEY = 'akash_rakshak_save_v1';
 
@@ -18,52 +19,103 @@ export const DEFAULT_DATA: UserData = {
   unlockedSkins: ['default'],
   selectedSkin: 'default',
   unlockedAchievements: [],
-  settings: { sfxVolume: 0.8, musicVolume: 0.5, quality: 'high' },
+  settings: {
+    sfxVolume: 0.8,
+    musicVolume: 0.5,
+    quality: 'high',
+    touchControl: 'joystick',
+    haptics: true,
+  },
   muted: false,
 };
+
+function sanitizeParsed(parsed: Partial<UserData>): UserData {
+  const merged: UserData = {
+    ...DEFAULT_DATA,
+    ...parsed,
+    upgrades: { ...DEFAULT_DATA.upgrades, ...(parsed.upgrades || {}) },
+    settings: { ...DEFAULT_DATA.settings, ...(parsed.settings || {}) },
+    bestPerMode: { ...DEFAULT_DATA.bestPerMode, ...(parsed.bestPerMode || {}) },
+  };
+  // Old or manually edited saves should never be able to poison the game loop.
+  merged.coins = finiteAtLeast(merged.coins, 0);
+  merged.bestScore = finiteAtLeast(merged.bestScore, 0);
+  merged.bestTime = finiteAtLeast(merged.bestTime, 0);
+  merged.totalKills = finiteAtLeast(merged.totalKills, 0);
+  merged.totalCoins = finiteAtLeast(merged.totalCoins, 0);
+  merged.missionsPlayed = finiteAtLeast(merged.missionsPlayed, 0);
+  const aircraftIds = new Set(AIRCRAFT.map((aircraft) => aircraft.id));
+  const skinIds = new Set(SKINS.map((skin) => skin.id));
+  merged.unlockedAircraft = validStringArray(merged.unlockedAircraft, DEFAULT_DATA.unlockedAircraft).filter((id) => aircraftIds.has(id));
+  merged.unlockedSkins = validStringArray(merged.unlockedSkins, DEFAULT_DATA.unlockedSkins).filter((id) => skinIds.has(id));
+  if (!merged.unlockedAircraft.includes('tejas')) merged.unlockedAircraft.unshift('tejas');
+  if (!merged.unlockedSkins.includes('default')) merged.unlockedSkins.unshift('default');
+  merged.unlockedAchievements = validStringArray(merged.unlockedAchievements, []);
+  merged.selectedAircraft = merged.unlockedAircraft.includes(merged.selectedAircraft) && aircraftIds.has(merged.selectedAircraft) ? merged.selectedAircraft : 'tejas';
+  merged.selectedSkin = merged.unlockedSkins.includes(merged.selectedSkin) && skinIds.has(merged.selectedSkin) ? merged.selectedSkin : 'default';
+  for (const key of Object.keys(DEFAULT_DATA.upgrades)) {
+    const level = Number(merged.upgrades[key]);
+    merged.upgrades[key] = Number.isFinite(level) ? Math.max(0, Math.min(5, Math.floor(level))) : 0;
+  }
+  merged.settings.sfxVolume = clamp01(merged.settings.sfxVolume);
+  merged.settings.musicVolume = clamp01(merged.settings.musicVolume);
+  merged.settings.quality = merged.settings.quality === 'low' ? 'low' : 'high';
+  merged.settings.touchControl = validTouchControl(merged.settings.touchControl);
+  merged.settings.haptics = typeof merged.settings.haptics === 'boolean' ? merged.settings.haptics : true;
+  for (const key of Object.keys(DEFAULT_DATA.bestPerMode)) {
+    merged.bestPerMode[key as keyof UserData['bestPerMode']] = finiteAtLeast(merged.bestPerMode[key as keyof UserData['bestPerMode']], 0);
+  }
+  return merged;
+}
 
 export function loadData(): UserData {
   try {
     const raw = localStorage.getItem(KEY);
-    if (!raw) return { ...DEFAULT_DATA };
-    const parsed = JSON.parse(raw) as Partial<UserData>;
-    const merged: UserData = {
-      ...DEFAULT_DATA,
-      ...parsed,
-      upgrades: { ...DEFAULT_DATA.upgrades, ...(parsed.upgrades || {}) },
-      settings: { ...DEFAULT_DATA.settings, ...(parsed.settings || {}) },
-      bestPerMode: { ...DEFAULT_DATA.bestPerMode, ...(parsed.bestPerMode || {}) },
-    };
-    // Old or manually edited saves should never be able to poison the game loop.
-    merged.coins = finiteAtLeast(merged.coins, 0);
-    merged.bestScore = finiteAtLeast(merged.bestScore, 0);
-    merged.bestTime = finiteAtLeast(merged.bestTime, 0);
-    merged.totalKills = finiteAtLeast(merged.totalKills, 0);
-    merged.totalCoins = finiteAtLeast(merged.totalCoins, 0);
-    merged.missionsPlayed = finiteAtLeast(merged.missionsPlayed, 0);
-    const aircraftIds = new Set(AIRCRAFT.map((aircraft) => aircraft.id));
-    const skinIds = new Set(SKINS.map((skin) => skin.id));
-    merged.unlockedAircraft = validStringArray(merged.unlockedAircraft, DEFAULT_DATA.unlockedAircraft).filter((id) => aircraftIds.has(id));
-    merged.unlockedSkins = validStringArray(merged.unlockedSkins, DEFAULT_DATA.unlockedSkins).filter((id) => skinIds.has(id));
-    if (!merged.unlockedAircraft.includes('tejas')) merged.unlockedAircraft.unshift('tejas');
-    if (!merged.unlockedSkins.includes('default')) merged.unlockedSkins.unshift('default');
-    merged.unlockedAchievements = validStringArray(merged.unlockedAchievements, []);
-    merged.selectedAircraft = merged.unlockedAircraft.includes(merged.selectedAircraft) && aircraftIds.has(merged.selectedAircraft) ? merged.selectedAircraft : 'tejas';
-    merged.selectedSkin = merged.unlockedSkins.includes(merged.selectedSkin) && skinIds.has(merged.selectedSkin) ? merged.selectedSkin : 'default';
-    for (const key of Object.keys(DEFAULT_DATA.upgrades)) {
-      const level = Number(merged.upgrades[key]);
-      merged.upgrades[key] = Number.isFinite(level) ? Math.max(0, Math.min(5, Math.floor(level))) : 0;
-    }
-    merged.settings.sfxVolume = clamp01(merged.settings.sfxVolume);
-    merged.settings.musicVolume = clamp01(merged.settings.musicVolume);
-    merged.settings.quality = merged.settings.quality === 'low' ? 'low' : 'high';
-    for (const key of Object.keys(DEFAULT_DATA.bestPerMode)) {
-      merged.bestPerMode[key as keyof UserData['bestPerMode']] = finiteAtLeast(merged.bestPerMode[key as keyof UserData['bestPerMode']], 0);
-    }
-    return merged;
+    if (!raw) return cloneDefault();
+    return sanitizeParsed(JSON.parse(raw) as Partial<UserData>);
   } catch {
-    return { ...DEFAULT_DATA };
+    return cloneDefault();
   }
+}
+
+/**
+ * Hydrate save data from Capacitor native SharedPreferences on Android.
+ * Protects player progression if Android clears WebView cache storage.
+ */
+export async function hydrateNativeData(): Promise<UserData | null> {
+  const nativeRaw = await nativeStorage.read(KEY);
+  if (nativeRaw) {
+    try {
+      const hydrated = sanitizeParsed(JSON.parse(nativeRaw) as Partial<UserData>);
+      try {
+        localStorage.setItem(KEY, JSON.stringify(hydrated));
+      } catch {
+        // ignore WebView storage failure
+      }
+      return hydrated;
+    } catch {
+      return null;
+    }
+  }
+  // Seed native preferences from existing localStorage if present
+  try {
+    const localRaw = localStorage.getItem(KEY);
+    if (localRaw) {
+      await nativeStorage.write(KEY, localRaw);
+    }
+  } catch {
+    // ignore
+  }
+  return null;
+}
+
+function cloneDefault(): UserData {
+  return sanitizeParsed({});
+}
+
+function validTouchControl(value: unknown): TouchControlMode {
+  if (value === 'split' || value === 'follow' || value === 'joystick') return value;
+  return 'joystick';
 }
 
 function finiteAtLeast(value: unknown, fallback: number): number {
@@ -83,16 +135,19 @@ function validStringArray(value: unknown, fallback: string[]): string[] {
 }
 
 export function saveData(data: UserData) {
+  const serialized = JSON.stringify(data);
   try {
-    localStorage.setItem(KEY, JSON.stringify(data));
+    localStorage.setItem(KEY, serialized);
   } catch {
     // storage unavailable (private mode) — ignore
   }
+  void nativeStorage.write(KEY, serialized);
 }
 
 export function resetData(): UserData {
-  saveData(DEFAULT_DATA);
-  return { ...DEFAULT_DATA };
+  const fresh = cloneDefault();
+  saveData(fresh);
+  return fresh;
 }
 
 export function upgradeCost(id: string, level: number): number {

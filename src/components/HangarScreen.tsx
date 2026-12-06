@@ -31,7 +31,7 @@ export const HangarScreen: React.FC<Props> = ({ userData, onSelectAircraft, onUn
   return (
     <div className="w-full h-full bg-void flex flex-col">
       {/* Header */}
-      <div className="flex items-center justify-between px-5 py-3 border-b border-steel-blue/10 bg-void-light/80">
+      <div className="safe-header flex items-center justify-between border-b border-steel-blue/10 bg-void-light/80">
         <div className="flex items-center gap-4">
           <button onClick={onBack} className="btn-ghost px-4 py-1.5 rounded text-xs">
             BACK
@@ -41,7 +41,7 @@ export const HangarScreen: React.FC<Props> = ({ userData, onSelectAircraft, onUn
         <span className="badge badge-amber">&#x20b9; {userData.coins.toLocaleString()}</span>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-4 md:p-5">
+      <div className="safe-body flex-1 overflow-y-auto pt-4 md:pt-5">
         <div className="grid lg:grid-cols-2 gap-5 max-w-6xl mx-auto">
           {/* Left: aircraft */}
           <div className="space-y-3">

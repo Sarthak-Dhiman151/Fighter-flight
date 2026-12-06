@@ -138,11 +138,11 @@ export class Player {
     return true;
   }
 
-  draw(ctx: CanvasRenderingContext2D, ox: number, oy: number, time: number) {
+  draw(ctx: CanvasRenderingContext2D, ox: number, oy: number, time: number, viewW = ctx.canvas.width, viewH = ctx.canvas.height) {
     if (!this.alive) return;
     const sx = this.x - ox;
     const sy = this.y - oy;
-    if (sx < -80 || sx > ctx.canvas.width + 80 || sy < -80 || sy > ctx.canvas.height + 80) return;
+    if (sx < -80 || sx > viewW + 80 || sy < -80 || sy > viewH + 80) return;
 
     const body = this.skin.body || this.def.baseColor;
     const accent = this.skin.accent || this.def.accentColor;

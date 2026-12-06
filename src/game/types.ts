@@ -2,6 +2,7 @@
 
 export type GameMode = 'ENDLESS' | 'TIME' | 'HARDCORE' | 'TRAINING';
 export type Screen = 'menu' | 'hangar' | 'game' | 'achievements' | 'settings';
+export type TouchControlMode = 'joystick' | 'split' | 'follow';
 
 export interface AircraftDef {
   id: string;
@@ -82,6 +83,8 @@ export interface UserData {
     sfxVolume: number;
     musicVolume: number;
     quality: 'high' | 'low';
+    touchControl: TouchControlMode;
+    haptics: boolean;
   };
   muted: boolean;
 }
