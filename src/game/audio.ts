@@ -72,6 +72,20 @@ class AudioEngine {
     this.ensure();
   }
 
+  suspend() {
+    this.stopEngine();
+    this.stopMusic();
+    if (this.ctx && this.ctx.state === 'running') {
+      void this.ctx.suspend().catch(() => undefined);
+    }
+  }
+
+  resumeContext() {
+    if (this.ctx && this.ctx.state === 'suspended') {
+      void this.ctx.resume().catch(() => undefined);
+    }
+  }
+
   setVolumes(sfx: number, music: number) {
     this.sfxVolume = sfx;
     this.musicVolume = music;

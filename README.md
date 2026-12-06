@@ -53,15 +53,18 @@ Six unlockable aircraft, each with its own handling, armor and special ability:
 | `F` / `X` | Deploy flares |
 | `P` / `Esc` | Pause |
 
-**Mobile:** a virtual joystick with on-screen boost, ability and flare buttons.
+**Mobile & Android:**
+- Selectable touch steering modes in **Config**: **Floating Joystick**, **Bank Buttons** (`◄` / `►`), or **Touch Follow**.
+- On-screen **Boost**, **Ability** (with live radial cooldown ring), and **Flare** buttons with native tactile haptics.
 
 ## Tech stack
 
 - [React](https://react.dev/) 19 and TypeScript
-- [Vite](https://vite.dev/) 7 (with `vite-plugin-singlefile`)
+- [Vite](https://vite.dev/) 7 (with `vite-plugin-singlefile` and bundled offline `Orbitron` / `Rajdhani` fonts)
 - [Tailwind CSS](https://tailwindcss.com/) 4
+- [Capacitor](https://capacitorjs.com/) 9 (`@capacitor/android`, `@capacitor/app`, `@capacitor/haptics`, `@capacitor/preferences`, `@capacitor/status-bar`)
 - HTML5 Canvas for the game engine
-- Web Audio API for sound
+- Web Audio API for procedural sound
 - [Lucide](https://lucide.dev/) icons
 
 ## Project structure
@@ -90,6 +93,16 @@ npm run preview  # Preview production build locally
 
 ### GitHub Pages
 Deployment is automated via [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). In your repository settings (**Settings → Pages → Build and deployment → Source**), select **GitHub Actions** so pushes to `main` build and publish `dist/`.
+
+### Android App (Capacitor)
+An installable `Akash-Rakshak-debug.apk` is built automatically on every push, PR, and `v*` tag via [`.github/workflows/android.yml`](.github/workflows/android.yml) (downloadable under the workflow run's **Artifacts** section).
+
+To build locally with Android Studio / JDK 21:
+```bash
+npm run cap:sync     # Build web bundle and sync into android/
+npm run cap:open     # Open native project in Android Studio
+npm run android:apk  # Build android/app/build/outputs/apk/debug/app-debug.apk via Gradle
+```
 
 ## Disclaimer
 

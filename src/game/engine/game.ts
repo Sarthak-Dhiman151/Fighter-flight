@@ -2,6 +2,7 @@ import { AIRCRAFT_MAP, FORMAT, GAME_CONFIG, SKIN_MAP, TIME_MODE_DURATION } from 
 import { GameMode, UserData } from '../types';
 import { input } from '../input';
 import { audio } from '../audio';
+import { haptics } from '../platform';
 import { Player } from './player';
 import { Missile, MissileKind } from './missile';
 import { ParticleSystem } from './particles';
@@ -21,7 +22,11 @@ export interface HudState {
   modeLabel: string;
   abilityReady: boolean;
   abilityCooldownLeft: number;
+  abilityCooldown: number;
   abilityName: string;
+  flareReady: boolean;
+  flareCooldownLeft: number;
+  flareCooldown: number;
   combo: number;
 }
 
@@ -99,6 +104,9 @@ export class GameEngine {
   private flareCooldown = 0;
   private healthSpawnTimer = 0;
   private healthDropRoll = 0;
+  private viewW = 1280;
+  private viewH = 720;
+  private touchHud = false;
 
   constructor(
     canvas: HTMLCanvasElement,
@@ -293,6 +301,7 @@ export class GameEngine {
         this.particles.explosion(this.player.x, this.player.y, '#ff6b35', 1.4);
         this.trauma = Math.min(1, this.trauma + 0.55);
         audio.hit();
+        haptics.hit();
         if (this.player.takeHit()) {
           this.damageTaken++;
           this.combo = 0;
@@ -434,7 +443,12 @@ export class GameEngine {
     this.warnTimer -= dt;
     if (warnLevel > 0 && this.warnTimer <= 0 && this.player.alive) {
       this.warnTimer = warnLevel > 0.6 ? 0.22 : 0.55;
-      if (warnLevel > 0.6) audio.nearMiss(); else audio.warning();
+      if (warnLevel > 0.6) {
+        audio.nearMiss();
+        if (warnLevel > 0.72) haptics.nearMiss();
+      } else {
+        audio.warning();
+      }
     }
 
     // HUD push (~10Hz)
@@ -510,6 +524,7 @@ export class GameEngine {
     this.score += points;
     if (chain && this.combo > 1) {
       this.popups.push({ x: m.x, y: m.y, text: `CHAIN x${this.combo}`, color: '#ffd700', life: 1, vy: -40 });
+      if (this.combo >= 3) haptics.chain();
     } else {
       this.popups.push({ x: m.x, y: m.y, text: `+${Math.round(points)}`, color: '#ffe9b0', life: 0.8, vy: -46 });
     }
@@ -543,6 +558,7 @@ export class GameEngine {
     this.coins += 1 * mult;
     this.particles.coinSparkle(x, y);
     audio.coin();
+    haptics.coin();
   }
 
   private collectHealth(x: number, y: number) {
@@ -551,6 +567,7 @@ export class GameEngine {
     this.particles.smallBurst(x, y, '#4ade80');
     this.popups.push({ x, y, text: 'HULL +1', color: '#5ab058', life: 1, vy: -40 });
     audio.heal();
+    haptics.coin();
   }
 
   private fireFlare() {
@@ -581,11 +598,13 @@ export class GameEngine {
     this.flareCooldown = GAME_CONFIG.FLARE_COOLDOWN;
     this.particles.flare(this.player.x, this.player.y);
     audio.flareDeploy();
+    haptics.flare();
   }
 
   private useAbility() {
     const fired = this.player.tryAbility();
     if (!fired) return;
+    haptics.ability();
     const id = this.player.def.abilityId;
     switch (id) {
       case 'barrage': {
@@ -626,6 +645,7 @@ export class GameEngine {
     this.particles.explosion(this.player.x, this.player.y, '#ffd700', 1.4);
     this.trauma = 1;
     audio.explosion(1.5);
+    haptics.explosion();
     audio.stopEngine();
   }
 
@@ -706,8 +726,12 @@ export class GameEngine {
       bestScore: this.userData.bestScore,
       modeLabel: MODE_CONFIG[this.mode].label,
       abilityReady: this.player.abilityReady,
-      abilityCooldownLeft: this.player.abilityCooldownLeft,
+      abilityCooldownLeft: Math.max(0, this.player.abilityCooldownLeft),
+      abilityCooldown: this.player.def.abilityCooldown,
       abilityName: this.player.def.abilityName,
+      flareReady: this.flareCooldown <= 0,
+      flareCooldownLeft: Math.max(0, this.flareCooldown),
+      flareCooldown: GAME_CONFIG.FLARE_COOLDOWN,
       combo: this.combo,
     });
   }
@@ -717,6 +741,12 @@ export class GameEngine {
     if (this.pauseCallback) this.pauseCallback();
   }
   pauseCallback: (() => void) | null = null;
+
+  setViewport(w: number, h: number, touchHud = false) {
+    this.viewW = Math.max(320, w);
+    this.viewH = Math.max(320, h);
+    this.touchHud = touchHud;
+  }
 
   /** Public ability trigger for the HUD button. */
   useAbilityPublic() {
@@ -731,9 +761,8 @@ export class GameEngine {
   // ============ RENDER ============
   private render() {
     const { ctx } = this;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const w = ctx.canvas.width / dpr;
-    const h = ctx.canvas.height / dpr;
+    const w = this.viewW;
+    const h = this.viewH;
 
     // camera shake
     const shake = this.trauma * this.trauma * 26;
@@ -749,9 +778,9 @@ export class GameEngine {
     // world-space entities
     this.particles.draw(ctx, ox, oy, this.lowPerformance, w, h);
     this.drawPickups(ctx, ox, oy);
-    for (const m of this.missiles) m.draw(ctx, ox, oy, atmosphere.fog * 0.8);
+    for (const m of this.missiles) m.draw(ctx, ox, oy, atmosphere.fog * 0.8, w, h);
     this.drawFlares(ctx, ox, oy);
-    this.player.draw(ctx, ox, oy, this.time);
+    this.player.draw(ctx, ox, oy, this.time, w, h);
     this.drawPopups(ctx, ox, oy);
 
     ctx.restore();
@@ -967,83 +996,125 @@ export class GameEngine {
     ctx.strokeText(FORMAT.time(this.time), w / 2, pad + 40);
     ctx.fillText(FORMAT.time(this.time), w / 2, pad + 40);
 
-    // ---- top-right: coins ----
+    // ---- top-right: coins (offset left of pause button) ----
+    const coinRight = w - pad - 56;
     ctx.textAlign = 'right';
     ctx.font = 'bold 11px Rajdhani, sans-serif';
     ctx.fillStyle = 'rgba(200, 220, 255, 0.75)';
-    ctx.fillText('COINS', w - pad, pad + 14);
+    ctx.fillText('COINS', coinRight, pad + 14);
     ctx.font = 'bold 20px Orbitron, monospace';
     ctx.fillStyle = '#ffd700';
-    ctx.fillText(`${Math.floor(this.coins).toLocaleString()}`, w - pad, pad + 34);
+    ctx.fillText(`${Math.floor(this.coins).toLocaleString()}`, coinRight, pad + 34);
 
-    // ---- bottom-left: missile count ----
-    ctx.textAlign = 'left';
-    ctx.font = 'bold 16px Orbitron, monospace';
-    ctx.fillStyle = this.missiles.length > 40 ? '#ff6b6b' : '#aee6ff';
-    ctx.fillText(`TGT ${this.missiles.length}`, pad, h - pad - 8);
+    if (this.touchHud) {
+      // Touch cockpit layout: center boost/speed/hull at bottom-center so left & right thumb zones remain unobstructed
+      const bw = Math.min(220, w * 0.26);
+      const bx = w / 2 - bw / 2;
+      const by = h - pad - 24;
 
-    // ---- bottom-right: boost bar + speed ----
-    const bw = Math.min(240, w * 0.28);
-    const bx = w - pad - bw;
-    const by = h - pad - 52;
-    // boost label
-    ctx.font = 'bold 11px Rajdhani, sans-serif';
-    ctx.fillStyle = 'rgba(200,220,255,0.8)';
-    ctx.textAlign = 'left';
-    ctx.fillText('BOOST', bx, by - 6);
-    // bar bg
-    ctx.fillStyle = 'rgba(255,255,255,0.14)';
-    ctx.fillRect(bx, by, bw, 12);
-    const boostRatio = this.player.boostMeter / this.player.maxBoost;
-    const boostColor = boostRatio < 0.25 ? '#ff4d4d' : boostRatio < 0.5 ? '#ffb347' : '#4ade80';
-    ctx.fillStyle = boostColor;
-    ctx.fillRect(bx, by, bw * boostRatio, 12);
-    // speed
-    ctx.fillText('SPD', bx, by + 34);
-    ctx.fillStyle = 'rgba(255,255,255,0.14)';
-    ctx.fillRect(bx, by + 40, bw, 6);
-    ctx.fillStyle = '#60a5fa';
-    ctx.fillRect(bx, by + 40, bw * this.player.speedRatio, 6);
-
-    // ---- health pips ----
-    for (let i = 0; i < this.player.maxHealth; i++) {
-      const hx = bx - 12 - i * 18;
-      const filled = i < this.player.health;
-      ctx.fillStyle = filled ? '#ff5c5c' : 'rgba(255,255,255,0.15)';
-      ctx.beginPath();
-      ctx.arc(hx, by + 6, 6, 0, Math.PI * 2);
-      ctx.fill();
-      if (filled) {
-        ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      // health pips centered above boost bar
+      const totalPipW = (this.player.maxHealth - 1) * 18;
+      const startHx = w / 2 - totalPipW / 2;
+      for (let i = 0; i < this.player.maxHealth; i++) {
+        const hx = startHx + i * 18;
+        const filled = i < this.player.health;
+        ctx.fillStyle = filled ? '#ff5c5c' : 'rgba(255,255,255,0.16)';
         ctx.beginPath();
-        ctx.arc(hx - 1.5, by + 4.5, 2, 0, Math.PI * 2);
+        ctx.arc(hx, by - 16, 6, 0, Math.PI * 2);
         ctx.fill();
+        if (filled) {
+          ctx.fillStyle = 'rgba(255,255,255,0.35)';
+          ctx.beginPath();
+          ctx.arc(hx - 1.5, by - 17.5, 2, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
-    }
 
-    // ---- ability indicator (bottom center) ----
-    const ax = w / 2;
-    const ay = h - pad - 40;
-    ctx.textAlign = 'center';
-    ctx.font = 'bold 11px Rajdhani, sans-serif';
-    ctx.fillStyle = 'rgba(200,220,255,0.8)';
-    ctx.fillText(this.player.def.abilityName.toUpperCase(), ax, ay - 8);
-    // cooldown arc
-    const cdRatio = this.player.abilityReady ? 1 : 1 - this.player.abilityCooldownLeft / this.player.def.abilityCooldown;
-    ctx.strokeStyle = 'rgba(255,255,255,0.2)';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.arc(ax, ay, 15, 0, Math.PI * 2);
-    ctx.stroke();
-    if (cdRatio > 0) {
-      ctx.strokeStyle = this.player.abilityReady ? '#4ade80' : '#60a5fa';
+      // boost bar
+      ctx.fillStyle = 'rgba(255,255,255,0.14)';
+      ctx.fillRect(bx, by, bw, 10);
+      const boostRatio = this.player.boostMeter / this.player.maxBoost;
+      const boostColor = boostRatio < 0.25 ? '#ff4d4d' : boostRatio < 0.5 ? '#ffb347' : '#4ade80';
+      ctx.fillStyle = boostColor;
+      ctx.fillRect(bx, by, bw * boostRatio, 10);
+
+      // speed hairline bar
+      ctx.fillStyle = 'rgba(255,255,255,0.14)';
+      ctx.fillRect(bx, by + 14, bw, 4);
+      ctx.fillStyle = '#60a5fa';
+      ctx.fillRect(bx, by + 14, bw * this.player.speedRatio, 4);
+
+      // missile count under top-center timer
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 13px Orbitron, monospace';
+      ctx.fillStyle = this.missiles.length > 40 ? '#ff6b6b' : '#aee6ff';
+      ctx.fillText(`TGT ${this.missiles.length}`, w / 2, pad + 58);
+    } else {
+      // ---- bottom-left: missile count ----
+      ctx.textAlign = 'left';
+      ctx.font = 'bold 16px Orbitron, monospace';
+      ctx.fillStyle = this.missiles.length > 40 ? '#ff6b6b' : '#aee6ff';
+      ctx.fillText(`TGT ${this.missiles.length}`, pad, h - pad - 8);
+
+      // ---- bottom-right: boost bar + speed ----
+      const bw = Math.min(240, w * 0.28);
+      const bx = w - pad - bw;
+      const by = h - pad - 52;
+      ctx.font = 'bold 11px Rajdhani, sans-serif';
+      ctx.fillStyle = 'rgba(200,220,255,0.8)';
+      ctx.textAlign = 'left';
+      ctx.fillText('BOOST', bx, by - 6);
+      ctx.fillStyle = 'rgba(255,255,255,0.14)';
+      ctx.fillRect(bx, by, bw, 12);
+      const boostRatio = this.player.boostMeter / this.player.maxBoost;
+      const boostColor = boostRatio < 0.25 ? '#ff4d4d' : boostRatio < 0.5 ? '#ffb347' : '#4ade80';
+      ctx.fillStyle = boostColor;
+      ctx.fillRect(bx, by, bw * boostRatio, 12);
+      ctx.fillText('SPD', bx, by + 34);
+      ctx.fillStyle = 'rgba(255,255,255,0.14)';
+      ctx.fillRect(bx, by + 40, bw, 6);
+      ctx.fillStyle = '#60a5fa';
+      ctx.fillRect(bx, by + 40, bw * this.player.speedRatio, 6);
+
+      // ---- health pips ----
+      for (let i = 0; i < this.player.maxHealth; i++) {
+        const hx = bx - 12 - i * 18;
+        const filled = i < this.player.health;
+        ctx.fillStyle = filled ? '#ff5c5c' : 'rgba(255,255,255,0.15)';
+        ctx.beginPath();
+        ctx.arc(hx, by + 6, 6, 0, Math.PI * 2);
+        ctx.fill();
+        if (filled) {
+          ctx.fillStyle = 'rgba(255,255,255,0.35)';
+          ctx.beginPath();
+          ctx.arc(hx - 1.5, by + 4.5, 2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // ---- ability indicator (bottom center) ----
+      const ax = w / 2;
+      const ay = h - pad - 40;
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 11px Rajdhani, sans-serif';
+      ctx.fillStyle = 'rgba(200,220,255,0.8)';
+      ctx.fillText(this.player.def.abilityName.toUpperCase(), ax, ay - 8);
+      const cdRatio = this.player.abilityReady ? 1 : 1 - this.player.abilityCooldownLeft / this.player.def.abilityCooldown;
+      ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+      ctx.lineWidth = 4;
       ctx.beginPath();
-      ctx.arc(ax, ay, 15, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * cdRatio);
+      ctx.arc(ax, ay, 15, 0, Math.PI * 2);
       ctx.stroke();
+      if (cdRatio > 0) {
+        ctx.strokeStyle = this.player.abilityReady ? '#4ade80' : '#60a5fa';
+        ctx.beginPath();
+        ctx.arc(ax, ay, 15, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * cdRatio);
+        ctx.stroke();
+      }
+      ctx.font = 'bold 13px Rajdhani, sans-serif';
+      ctx.fillStyle = this.player.abilityReady ? '#4ade80' : 'rgba(255,255,255,0.4)';
+      ctx.fillText(this.player.abilityReady ? 'E' : `${Math.ceil(this.player.abilityCooldownLeft)}`, ax, ay + 5);
     }
-    ctx.font = 'bold 13px Rajdhani, sans-serif';
-    ctx.fillStyle = this.player.abilityReady ? '#4ade80' : 'rgba(255,255,255,0.4)';
-    ctx.fillText(this.player.abilityReady ? 'E' : `${Math.ceil(this.player.abilityCooldownLeft)}`, ax, ay + 5);
 
     ctx.restore();
   }

@@ -11,7 +11,7 @@ export const AchievementsScreen: React.FC<Props> = ({ userData, onBack }) => {
   return (
     <div className="w-full h-full bg-void flex flex-col">
       {/* Header */}
-      <div className="flex items-center justify-between px-5 py-3 border-b border-steel-blue/10 bg-void-light/80">
+      <div className="safe-header flex items-center justify-between border-b border-steel-blue/10 bg-void-light/80">
         <div className="flex items-center gap-4">
           <button onClick={onBack} className="btn-ghost px-4 py-1.5 rounded text-xs">BACK</button>
           <h1 className="text-lg font-bold tracking-wider text-bone uppercase">Awards</h1>
@@ -19,7 +19,7 @@ export const AchievementsScreen: React.FC<Props> = ({ userData, onBack }) => {
         <span className="text-xs font-mono text-fog">{unlocked.size} / {ACHIEVEMENTS.length}</span>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-5">
+      <div className="safe-body flex-1 overflow-y-auto pt-5">
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 max-w-5xl mx-auto">
           {ACHIEVEMENTS.map((a) => {
             const isUnlocked = unlocked.has(a.id);
