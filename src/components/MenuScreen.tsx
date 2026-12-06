@@ -118,8 +118,8 @@ export const MenuScreen: React.FC<Props> = ({ userData, mode, onModeChange, onPl
         </div>
 
         {/* Footer */}
-        <div className="text-[9px] text-fog/40 font-mono text-center pb-1">
-          WASD / ARROWS TO FLY &nbsp;&middot;&nbsp; SPACE BOOST &nbsp;&middot;&nbsp; E ABILITY &nbsp;&middot;&nbsp; F/X FLARES
+        <div className="text-[9px] text-fog/45 font-mono text-center pb-1">
+          STICK / WASD STEER &nbsp;&middot;&nbsp; BOOST &nbsp;&middot;&nbsp; FLARE &nbsp;&middot;&nbsp; SPECIAL &nbsp;&middot;&nbsp; AIRBRAKE
         </div>
       </div>
     </div>

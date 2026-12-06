@@ -14,12 +14,14 @@ export interface HudState {
   missiles: number;
   coins: number;
   boost: number;
+  maxBoost: number;
   health: number;
   maxHealth: number;
   speedRatio: number;
   warning: number;      // 0..1 warning intensity
   bestScore: number;
   modeLabel: string;
+  abilityId: string;
   abilityReady: boolean;
   abilityCooldownLeft: number;
   abilityCooldown: number;
@@ -599,6 +601,7 @@ export class GameEngine {
     this.particles.flare(this.player.x, this.player.y);
     audio.flareDeploy();
     haptics.flare();
+    this.pushHud(this.hudWarning);
   }
 
   private useAbility() {
@@ -637,6 +640,7 @@ export class GameEngine {
         // passive abilities: small confirmation popup
         this.popups.push({ x: this.player.x, y: this.player.y - 30, text: this.player.def.abilityName.toUpperCase(), color: '#9be7ff', life: 1.2, vy: -30 });
     }
+    this.pushHud(this.hudWarning);
   }
 
   private beginDeath() {
@@ -719,12 +723,14 @@ export class GameEngine {
       missiles: this.missiles.length,
       coins: Math.floor(this.coins),
       boost: this.player.boostMeter,
+      maxBoost: this.player.maxBoost,
       health: this.player.health,
       maxHealth: this.player.maxHealth,
       speedRatio: this.player.speedRatio,
       warning: this.player.alive ? warnLevel : 0,
       bestScore: this.userData.bestScore,
       modeLabel: MODE_CONFIG[this.mode].label,
+      abilityId: this.player.def.abilityId,
       abilityReady: this.player.abilityReady,
       abilityCooldownLeft: Math.max(0, this.player.abilityCooldownLeft),
       abilityCooldown: this.player.def.abilityCooldown,

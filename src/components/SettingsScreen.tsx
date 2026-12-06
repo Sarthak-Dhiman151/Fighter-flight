@@ -1,6 +1,6 @@
 import { audio } from '../game/audio';
 import { haptics } from '../game/platform';
-import { TouchControlMode, UserData } from '../game/types';
+import { JoystickSide, UserData } from '../game/types';
 
 interface Props {
   userData: UserData;
@@ -9,10 +9,9 @@ interface Props {
   onBack: () => void;
 }
 
-const TOUCH_MODES: { id: TouchControlMode; label: string; desc: string }[] = [
-  { id: 'joystick', label: 'Joystick', desc: 'Floating virtual thumbstick on the left side.' },
-  { id: 'split', label: 'Bank Buttons', desc: 'Dedicated left / right banking buttons.' },
-  { id: 'follow', label: 'Touch Follow', desc: 'Jet banks smoothly toward your touch position.' },
+const STICK_LAYOUTS: { id: JoystickSide; label: string; desc: string }[] = [
+  { id: 'left', label: 'Left Stick · Right Deck', desc: 'Fixed flight stick on left; Boost, Flare, Special & Brake arc on right.' },
+  { id: 'right', label: 'Right Stick · Left Deck', desc: 'Mirrored layout: fixed flight stick on right; action buttons on left.' },
 ];
 
 export const SettingsScreen: React.FC<Props> = ({ userData, onUpdate, onReset, onBack }) => {
@@ -41,8 +40,8 @@ export const SettingsScreen: React.FC<Props> = ({ userData, onUpdate, onReset, o
     </div>
   );
 
-  const activeTouch = userData.settings.touchControl || 'joystick';
-  const activeTouchDesc = TOUCH_MODES.find((m) => m.id === activeTouch)?.desc || '';
+  const activeSide = userData.settings.joystickSide || 'left';
+  const activeSideDesc = STICK_LAYOUTS.find((l) => l.id === activeSide)?.desc || '';
 
   return (
     <div className="w-full h-full bg-void flex flex-col">
@@ -73,29 +72,29 @@ export const SettingsScreen: React.FC<Props> = ({ userData, onUpdate, onReset, o
             </button>
           </div>
 
-          {/* Touch & Haptics */}
+          {/* Cockpit Layout & Haptics */}
           <div className="panel rounded-lg p-4 space-y-4">
             <div>
               <div className="flex items-center gap-2 mb-3">
                 <div className="w-1 h-3 bg-amber-dim rounded-sm" />
-                <h2 className="text-[10px] font-bold text-fog uppercase tracking-[0.2em] font-mono">Flight Controls (Touch)</h2>
+                <h2 className="text-[10px] font-bold text-fog uppercase tracking-[0.2em] font-mono">Cockpit Controls</h2>
               </div>
-              <div className="grid grid-cols-3 gap-2">
-                {TOUCH_MODES.map((m) => (
+              <div className="grid grid-cols-2 gap-2">
+                {STICK_LAYOUTS.map((layout) => (
                   <button
-                    key={m.id}
-                    onClick={() => { set({ touchControl: m.id }); audio.uiClick(); haptics.ui(); }}
-                    className={`px-2 py-2 rounded text-xs font-bold transition-all ${
-                      activeTouch === m.id
-                        ? 'bg-ice/20 text-ice border border-ice/30'
+                    key={layout.id}
+                    onClick={() => { set({ joystickSide: layout.id }); audio.uiClick(); haptics.ui(); }}
+                    className={`px-3 py-2.5 rounded text-xs font-bold transition-all ${
+                      activeSide === layout.id
+                        ? 'bg-ice/20 text-ice border border-ice/35'
                         : 'bg-slate-dark text-fog border border-steel-blue/10 hover:bg-void-light'
                     }`}
                   >
-                    {m.label}
+                    {layout.label}
                   </button>
                 ))}
               </div>
-              <p className="text-[10px] text-fog/50 mt-2">{activeTouchDesc}</p>
+              <p className="text-[10px] text-fog/50 mt-2">{activeSideDesc}</p>
             </div>
 
             <div className="section-line" />
