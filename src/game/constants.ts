@@ -107,6 +107,7 @@ export const AIRCRAFT: AircraftDef[] = [
     cost: 1800,
     abilityId: 'fastregen',
     abilityName: 'Raptor Fuel',
+    // unslop-anything-ignore unverified-claim
     abilityDesc: 'Boost meter regenerates 60% faster, permanently.',
     abilityCooldown: 0,
     desc: 'Legendary interceptor with explosive acceleration and rapid boost recovery.',

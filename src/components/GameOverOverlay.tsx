@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Award, Home, Plane, RotateCcw, Sparkles } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { AIRCRAFT, FORMAT, SKINS, UPGRADES } from '../game/constants';
 import { RunResult } from '../game/engine/game';
 import { upgradeCost } from '../game/storage';
@@ -37,24 +37,20 @@ export const GameOverOverlay: React.FC<Props> = ({
   onMenu,
   onHangar,
 }) => {
-  const [visible, setVisible] = useState(false);
   const [displayScore, setDisplayScore] = useState(0);
 
   useEffect(() => {
-    const t = setTimeout(() => setVisible(true), 40);
-    return () => clearTimeout(t);
-  }, []);
-
-  // Smooth score count-up animation
-  useEffect(() => {
     const target = result.score;
-    if (target <= 0) {
-      setDisplayScore(0);
+    const reduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (target <= 0 || reduced) {
+      setDisplayScore(target);
       return;
     }
     let raf = 0;
     const start = performance.now();
-    const duration = 650;
+    const duration = 500;
     const step = (now: number) => {
       const p = Math.min(1, (now - start) / duration);
       const eased = 1 - Math.pow(1 - p, 3);
@@ -68,104 +64,115 @@ export const GameOverOverlay: React.FC<Props> = ({
   const affordable = countAffordable(userData);
 
   return (
-    <div className="fixed inset-0 z-50 bg-void/88 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
-      <div
-        className={`panel hud-corners rounded-2xl p-5 sm:p-6 w-full max-w-lg my-auto transition-all duration-500 ${
-          visible ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-4 scale-95'
-        }`}
-      >
-        {/* Mission Status Header */}
-        <div className="text-center mb-5">
-          <div
-            className={`text-[11px] tracking-[0.26em] uppercase font-mono mb-1 ${
-              result.completed ? 'text-emerald-400' : 'text-red-400'
-            }`}
-          >
-            {result.completed ? 'Objective Secured' : 'Sortie Terminated'}
-          </div>
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="debrief-title"
+      className="fixed inset-0 z-50 bg-[#040406]/88 flex items-center justify-center p-4 overflow-y-auto"
+    >
+      <div className="panel-strong p-5 sm:p-6 w-full max-w-md my-auto space-y-5">
+        {/* Status */}
+        <div
+          className={`border-l-4 pl-3.5 ${
+            result.completed ? 'border-emerald-400' : 'border-[#ff4d00]'
+          }`}
+        >
           <h2
-            className={`font-hero text-3xl sm:text-4xl font-black italic ${
-              result.completed ? 'text-emerald-400' : 'text-red-400'
+            id="debrief-title"
+            className={`font-hero text-3xl sm:text-4xl font-black leading-none ${
+              result.completed ? 'text-emerald-400' : 'text-bone'
             }`}
           >
             {result.completed ? 'MISSION COMPLETE' : 'SHOT DOWN'}
           </h2>
-          <p className="text-ash/85 mt-1 text-xs sm:text-sm">
-            {result.completed
-              ? 'Airspace cleared. Exceptional flying, Squadron Leader.'
-              : 'Missile lock connected. Re-arm and scramble back into the sky.'}
-          </p>
+
+          {result.best && (
+            <div className="mt-2">
+              <span className="badge badge-amber">New record</span>
+            </div>
+          )}
         </div>
 
-        {result.best && (
-          <div className="text-center mb-4">
-            <span className="badge badge-amber px-4 py-1.5 text-xs">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>NEW PERSONAL RECORD</span>
-            </span>
+        {/* 6-Cell Shared-Border Brutalist Telemetry Ledger */}
+        <dl className="grid grid-cols-3 bg-[#2e2e38] border-2 border-[#2e2e38] gap-[2px] font-mono">
+          <div className="bg-[#0b0b0f] p-3">
+            <dt className="text-[11px] text-fog">Score</dt>
+            <dd className="text-lg sm:text-xl font-bold text-bone mt-0.5">
+              {displayScore.toLocaleString()}
+            </dd>
           </div>
-        )}
-
-        {/* Telemetry Grid */}
-        <div className="grid grid-cols-3 gap-2.5 mb-5">
-          <StatCard label="Score" value={displayScore.toLocaleString()} accent="text-bone" big />
-          <StatCard label="Flight Time" value={FORMAT.time(result.time)} accent="text-sky-300" />
-          <StatCard label="Missiles" value={`${result.kills}`} accent="text-bone" />
-          <StatCard label="Coins Earned" value={`+\u20b9 ${result.coins}`} accent="text-amber-300" />
-          <StatCard label="Best Chain" value={`x${result.maxChain}`} accent="text-orange-300" />
-          <StatCard
-            label="Mode Record"
-            value={userData.bestPerMode[result.mode].toLocaleString()}
-            accent="text-ash"
-          />
-        </div>
+          <div className="bg-[#0b0b0f] p-3">
+            <dt className="text-[11px] text-fog">Time</dt>
+            <dd className="text-base font-bold text-bone mt-1">
+              {FORMAT.time(result.time)}
+            </dd>
+          </div>
+          <div className="bg-[#0b0b0f] p-3">
+            <dt className="text-[11px] text-fog">Destroyed</dt>
+            <dd className="text-base font-bold text-bone mt-1">
+              {result.kills}
+            </dd>
+          </div>
+          <div className="bg-[#0b0b0f] p-3">
+            <dt className="text-[11px] text-fog">Coins</dt>
+            <dd className="text-base font-bold text-[#ff4d00] mt-0.5">
+              +&#x20b9;{result.coins}
+            </dd>
+          </div>
+          <div className="bg-[#0b0b0f] p-3">
+            <dt className="text-[11px] text-fog">Chain</dt>
+            <dd className="text-base font-bold text-bone mt-0.5">
+              x{result.maxChain}
+            </dd>
+          </div>
+          <div className="bg-[#0b0b0f] p-3">
+            <dt className="text-[11px] text-fog">Best</dt>
+            <dd className="text-base font-bold text-ash mt-0.5">
+              {userData.bestPerMode[result.mode].toLocaleString()}
+            </dd>
+          </div>
+        </dl>
 
         {/* Newly Earned Medals */}
         {newAchievements.length > 0 && (
-          <div className="mb-5 space-y-2">
+          <div className="space-y-2">
             {newAchievements.map((name) => (
               <div
                 key={name}
-                className="rounded-xl bg-amber-500/12 border border-amber-400/35 px-4 py-2.5 flex items-center justify-center gap-2"
+                className="bg-[#14141b] border-2 border-[#ff4d00] px-3.5 py-2 font-mono text-xs font-bold text-bone"
               >
-                <Award className="w-4 h-4 text-amber-300" />
-                <span className="font-display text-xs font-bold uppercase tracking-wider text-amber-200">
-                  Medal Awarded &mdash; {name}
-                </span>
+                Medal earned // {name}
               </div>
             ))}
           </div>
         )}
 
         {/* Actions */}
-        <div className="flex flex-col gap-2.5">
+        <div className="space-y-2.5">
           <button
+            type="button"
             onClick={onRetry}
-            className="btn-launch w-full py-3.5 rounded-xl text-sm sm:text-base flex items-center justify-center gap-2"
+            className="btn-launch min-h-[52px] w-full px-5 py-3 text-base flex items-center justify-between"
           >
-            <RotateCcw className="w-4 h-4" />
-            <span>SCRAMBLE AGAIN</span>
+            <span>Play again</span>
+            <ArrowRight className="w-4 h-4 stroke-[2.5]" />
           </button>
 
           <div className="grid grid-cols-2 gap-2.5">
             <button
+              type="button"
               onClick={onHangar}
-              className="btn-action py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-2"
+              className="btn-action min-h-[44px] px-3.5 py-2.5 text-xs flex items-center justify-between"
             >
-              <Plane className="w-3.5 h-3.5 text-sky-300" />
-              <span>HANGAR</span>
-              {affordable > 0 && (
-                <span className="px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950 font-mono text-[10px] font-bold">
-                  {affordable}
-                </span>
-              )}
+              <span>Hangar</span>
+              {affordable > 0 && <span className="badge badge-amber">+{affordable}</span>}
             </button>
             <button
+              type="button"
               onClick={onMenu}
-              className="btn-ghost py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-2"
+              className="btn-ghost min-h-[44px] px-3.5 py-2.5 text-xs flex items-center justify-between"
             >
-              <Home className="w-3.5 h-3.5" />
-              <span>COMMAND MENU</span>
+              <span>Menu</span>
             </button>
           </div>
         </div>
@@ -173,24 +180,3 @@ export const GameOverOverlay: React.FC<Props> = ({
     </div>
   );
 };
-
-function StatCard({
-  label,
-  value,
-  accent = 'text-bone',
-  big,
-}: {
-  label: string;
-  value: string;
-  accent?: string;
-  big?: boolean;
-}) {
-  return (
-    <div className="panel-subtle rounded-xl p-3 text-center">
-      <div className="text-[10px] uppercase tracking-wider text-fog font-mono">{label}</div>
-      <div className={`${big ? 'text-xl sm:text-2xl' : 'text-base'} font-bold font-mono mt-1 ${accent}`}>
-        {value}
-      </div>
-    </div>
-  );
-}

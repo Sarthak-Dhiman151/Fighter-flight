@@ -1,5 +1,5 @@
 import React from 'react';
-import { Home, Play, RotateCcw } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 interface Props {
   onResume: () => void;
@@ -8,40 +8,44 @@ interface Props {
 }
 
 export const PauseOverlay: React.FC<Props> = ({ onResume, onRestart, onQuit }) => (
-  <div className="fixed inset-0 z-50 bg-void/85 backdrop-blur-md flex items-center justify-center p-4 anim-screen">
-    <div className="panel hud-corners rounded-2xl p-6 text-center w-full max-w-xs space-y-5">
-      <div>
-        <div className="text-[11px] font-mono uppercase tracking-[0.25em] text-sky-300 mb-1">
-          Tactical Hold
-        </div>
-        <h2 className="font-hero text-3xl font-black italic text-bone">PAUSED</h2>
+  <div
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="pause-title"
+    className="fixed inset-0 z-50 bg-[#040406]/85 flex items-center justify-center p-4"
+  >
+    <div className="panel-strong p-6 w-full max-w-xs space-y-5">
+      <div className="border-l-4 border-[#ff4d00] pl-3">
+        <h2 id="pause-title" className="font-hero text-3xl font-black text-bone leading-none">
+          PAUSED
+        </h2>
+        <p className="font-mono text-xs text-fog mt-1.5">P or Esc to resume</p>
       </div>
 
       <div className="flex flex-col gap-2.5">
         <button
+          type="button"
           onClick={onResume}
-          className="btn-launch w-full py-3 rounded-xl text-sm flex items-center justify-center gap-2"
+          className="btn-launch min-h-[48px] w-full px-4 py-3 text-sm flex items-center justify-between"
         >
-          <Play className="w-4 h-4 fill-current" />
-          <span>RESUME FLIGHT</span>
+          <span>Resume</span>
+          <ArrowRight className="w-4 h-4 stroke-[2.5]" />
         </button>
         <button
+          type="button"
           onClick={onRestart}
-          className="btn-action w-full py-2.5 rounded-xl text-xs flex items-center justify-center gap-2"
+          className="btn-action min-h-[44px] w-full px-4 py-2.5 text-xs text-left"
         >
-          <RotateCcw className="w-3.5 h-3.5" />
-          <span>RESTART SORTIE</span>
+          Restart
         </button>
         <button
+          type="button"
           onClick={onQuit}
-          className="btn-danger w-full py-2.5 rounded-xl text-xs flex items-center justify-center gap-2"
+          className="btn-danger min-h-[44px] w-full px-4 py-2.5 text-xs text-left"
         >
-          <Home className="w-3.5 h-3.5" />
-          <span>ABORT TO MENU</span>
+          Abort to menu
         </button>
       </div>
-
-      <div className="text-[11px] text-fog font-mono">Press P or ESC to resume</div>
     </div>
   </div>
 );
