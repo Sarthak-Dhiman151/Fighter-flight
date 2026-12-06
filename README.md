@@ -54,8 +54,8 @@ Six unlockable aircraft, each with its own handling, armor and special ability:
 | `P` / `Esc` | Pause |
 
 **Mobile & Android:**
-- Selectable touch steering modes in **Config**: **Floating Joystick**, **Bank Buttons** (`◄` / `►`), or **Touch Follow**.
-- On-screen **Boost**, **Ability** (with live radial cooldown ring), and **Flare** buttons with native tactile haptics.
+- Always-visible **Fixed Analog Flight Stick** on one side with compass bezel & spring-centered puck, and an ergonomic radial **Action Deck** (**Boost** with live fuel ring, **Flare**, **Aircraft Special Ability**, and **Airbrake**) on the opposite side (left/right mirrorable in **Config**).
+- Native tactile haptics for hits, flares, abilities, near-misses, and chain explosions.
 
 ## Tech stack
 

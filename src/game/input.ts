@@ -1,5 +1,4 @@
-// Unified input: keyboard (desktop) + virtual joystick (mobile)
-// The joystick reports a normalized direction vector in screen space.
+// Unified input: keyboard (desktop) + fixed analog flight stick & action deck (mobile)
 
 export interface JoystickState {
   active: boolean;
@@ -12,8 +11,7 @@ class InputManager {
   keys = new Set<string>();
   joystick: JoystickState = { active: false, dx: 0, dy: 0, mag: 0 };
   boostHeld = false;
-  touchLeft = false;
-  touchRight = false;
+  brakeHeld = false;
   abilityQueued = false;
   flareQueued = false;
   private pauseQueued = false;
@@ -56,13 +54,12 @@ class InputManager {
 
   clearTouchControls() {
     this.boostHeld = false;
-    this.touchLeft = false;
-    this.touchRight = false;
+    this.brakeHeld = false;
     this.clearJoystick();
   }
 
-  /** Update joystick from a drag vector (already in px). deadzone in px. */
-  setJoystick(active: boolean, rawDx: number, rawDy: number, deadzone = 12, maxRadius = 64) {
+  /** Update joystick from a displacement vector (in px) relative to the fixed stick center. */
+  setJoystick(active: boolean, rawDx: number, rawDy: number, deadzone = 7, maxRadius = 46) {
     this.joystick.active = active;
     const mag = Math.hypot(rawDx, rawDy);
     if (mag < deadzone) {
@@ -72,7 +69,7 @@ class InputManager {
       return;
     }
     const clamped = Math.min(mag, maxRadius);
-    const scale = clamped / maxRadius;
+    const scale = (clamped - deadzone) / Math.max(1, maxRadius - deadzone);
     this.joystick.dx = (rawDx / mag) * scale;
     this.joystick.dy = (rawDy / mag) * scale;
     this.joystick.mag = scale;
@@ -104,13 +101,13 @@ class InputManager {
   }
 
   get left(): boolean {
-    return this.touchLeft || this.keys.has('KeyA') || this.keys.has('ArrowLeft');
+    return this.keys.has('KeyA') || this.keys.has('ArrowLeft');
   }
   get right(): boolean {
-    return this.touchRight || this.keys.has('KeyD') || this.keys.has('ArrowRight');
+    return this.keys.has('KeyD') || this.keys.has('ArrowRight');
   }
   get brake(): boolean {
-    return this.keys.has('KeyS') || this.keys.has('ArrowDown');
+    return this.brakeHeld || this.keys.has('KeyS') || this.keys.has('ArrowDown');
   }
   get boost(): boolean {
     return this.boostHeld || this.keys.has('Space') || this.keys.has('KeyW') || this.keys.has('ArrowUp');

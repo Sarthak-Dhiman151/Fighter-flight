@@ -1,6 +1,6 @@
 import { AIRCRAFT, SKINS, UPGRADES } from './constants';
 import { nativeStorage } from './platform';
-import { TouchControlMode, UserData } from './types';
+import { JoystickSide, UserData } from './types';
 
 const KEY = 'akash_rakshak_save_v1';
 
@@ -23,7 +23,7 @@ export const DEFAULT_DATA: UserData = {
     sfxVolume: 0.8,
     musicVolume: 0.5,
     quality: 'high',
-    touchControl: 'joystick',
+    joystickSide: 'left',
     haptics: true,
   },
   muted: false,
@@ -60,7 +60,7 @@ function sanitizeParsed(parsed: Partial<UserData>): UserData {
   merged.settings.sfxVolume = clamp01(merged.settings.sfxVolume);
   merged.settings.musicVolume = clamp01(merged.settings.musicVolume);
   merged.settings.quality = merged.settings.quality === 'low' ? 'low' : 'high';
-  merged.settings.touchControl = validTouchControl(merged.settings.touchControl);
+  merged.settings.joystickSide = validJoystickSide(merged.settings.joystickSide);
   merged.settings.haptics = typeof merged.settings.haptics === 'boolean' ? merged.settings.haptics : true;
   for (const key of Object.keys(DEFAULT_DATA.bestPerMode)) {
     merged.bestPerMode[key as keyof UserData['bestPerMode']] = finiteAtLeast(merged.bestPerMode[key as keyof UserData['bestPerMode']], 0);
@@ -113,9 +113,8 @@ function cloneDefault(): UserData {
   return sanitizeParsed({});
 }
 
-function validTouchControl(value: unknown): TouchControlMode {
-  if (value === 'split' || value === 'follow' || value === 'joystick') return value;
-  return 'joystick';
+function validJoystickSide(value: unknown): JoystickSide {
+  return value === 'right' ? 'right' : 'left';
 }
 
 function finiteAtLeast(value: unknown, fallback: number): number {

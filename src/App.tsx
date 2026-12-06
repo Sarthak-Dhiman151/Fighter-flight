@@ -222,6 +222,7 @@ export default function App() {
           userData={userData}
           mode={mode}
           onModeChange={(m) => { setMode(m); audio.uiClick(); haptics.ui(); }}
+          onSelectAircraft={selectAircraft}
           onPlay={startGame}
           onHangar={() => { setScreen('hangar'); audio.uiClick(); haptics.ui(); }}
           onAchievements={() => { setScreen('achievements'); audio.uiClick(); haptics.ui(); }}
@@ -289,7 +290,7 @@ export default function App() {
 
       {/* toast */}
       {toast && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] bg-slate-800/95 border border-amber-400/40 text-amber-200 font-bold px-6 py-3 rounded-2xl shadow-xl animate-[fadeIn_0.3s_ease] pointer-events-none">
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] panel border-amber-400/50 text-amber-200 font-display font-bold tracking-wide text-sm px-5 py-2.5 rounded-full shadow-2xl animate-[fadeIn_0.25s_ease] pointer-events-none">
           {toast}
         </div>
       )}

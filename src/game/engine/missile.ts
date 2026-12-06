@@ -5,6 +5,8 @@ export type MissileKind = 'normal' | 'fast';
 export class Missile {
   x: number;
   y: number;
+  prevX: number;
+  prevY: number;
   angle: number;
   speed: number;
   maxSpeed: number;
@@ -21,6 +23,8 @@ export class Missile {
   constructor(x: number, y: number, angle: number, speed: number, maxSpeed: number, turnRate: number, kind: MissileKind) {
     this.x = x;
     this.y = y;
+    this.prevX = x;
+    this.prevY = y;
     this.angle = angle;
     this.speed = speed;
     this.maxSpeed = maxSpeed;
@@ -41,6 +45,8 @@ export class Missile {
   }
 
   update(dt: number, tx: number, ty: number, homingEnabled: boolean): boolean {
+    this.prevX = this.x;
+    this.prevY = this.y;
     this.age += dt;
     if (homingEnabled) {
       const desired = Math.atan2(ty - this.y, tx - this.x);

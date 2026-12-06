@@ -15,7 +15,7 @@ export const GAME_CONFIG = {
   SALVO_INTERVAL: 40,                    // seconds between salvo events
   SALVO_SIZE: 5,
   MAX_PARTICLES: 900,
-  PLAYER_RADIUS: 15,
+  PLAYER_RADIUS: 12,
   COIN_MAGNET_RADIUS: 140,
   COIN_LIFETIME: 9,
   PICKUP_CHANCE: 0.32,

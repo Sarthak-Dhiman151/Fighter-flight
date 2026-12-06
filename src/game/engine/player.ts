@@ -74,12 +74,13 @@ export class Player {
     if (input.left) steer -= 1;
     if (input.right) steer += 1;
 
-    if (input.joyActive && input.joyMag > 0.15) {
+    if (input.joyActive && input.joyMag > 0.04) {
       const target = Math.atan2(input.joyDy, input.joyDx);
       let diff = target - this.angle;
       while (diff < -Math.PI) diff += Math.PI * 2;
       while (diff > Math.PI) diff -= Math.PI * 2;
-      const maxTurn = this.stats.turnRate * dt * 1.6;
+      const authority = 0.5 + 0.5 * input.joyMag;
+      const maxTurn = this.stats.turnRate * dt * 1.75 * authority;
       this.angle += Math.max(-maxTurn, Math.min(maxTurn, diff));
     } else {
       this.angle += steer * this.stats.turnRate * dt;
