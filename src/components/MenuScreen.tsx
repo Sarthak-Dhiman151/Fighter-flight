@@ -27,7 +27,7 @@ export const MenuScreen: React.FC<Props> = ({ userData, mode, onModeChange, onPl
       {/* background layer */}
       <div
         className="absolute inset-0 bg-cover bg-center"
-        style={{ backgroundImage: "url('/images/menu-hero.jpg'), linear-gradient(180deg, #080810 0%, #0a0c18 100%)" }}
+        style={{ backgroundImage: `url('${import.meta.env.BASE_URL}images/menu-hero.jpg'), linear-gradient(180deg, #080810 0%, #0a0c18 100%)` }}
       />
       <div className="absolute inset-0 bg-gradient-to-b from-void/80 via-void/50 to-void" />
 

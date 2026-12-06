@@ -79,6 +79,18 @@ src/
     └── storage.ts       # Save data
 ```
 
+## Development & Deployment
+
+```bash
+npm ci
+npm run dev      # Start local dev server
+npm run build    # Build production bundle into dist/
+npm run preview  # Preview production build locally
+```
+
+### GitHub Pages
+Deployment is automated via [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). In your repository settings (**Settings → Pages → Build and deployment → Source**), select **GitHub Actions** so pushes to `main` build and publish `dist/`.
+
 ## Disclaimer
 
 This is a fan-made, non-commercial project. It is not affiliated with or endorsed by the Indian Air Force or any aircraft manufacturer.
