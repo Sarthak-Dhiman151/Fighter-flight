@@ -1,0 +1,112 @@
+import { AIRCRAFT, SKINS, UPGRADES } from './constants';
+import { UserData } from './types';
+
+const KEY = 'akash_rakshak_save_v1';
+
+export const DEFAULT_DATA: UserData = {
+  version: 1,
+  coins: 0,
+  bestScore: 0,
+  bestTime: 0,
+  totalKills: 0,
+  totalCoins: 0,
+  missionsPlayed: 0,
+  bestPerMode: { ENDLESS: 0, TIME: 0, HARDCORE: 0, TRAINING: 0 },
+  unlockedAircraft: ['tejas'],
+  selectedAircraft: 'tejas',
+  upgrades: { engine: 0, agility: 0, boost: 0, armor: 0, salvage: 0 },
+  unlockedSkins: ['default'],
+  selectedSkin: 'default',
+  unlockedAchievements: [],
+  settings: { sfxVolume: 0.8, musicVolume: 0.5, quality: 'high' },
+  muted: false,
+};
+
+export function loadData(): UserData {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return { ...DEFAULT_DATA };
+    const parsed = JSON.parse(raw) as Partial<UserData>;
+    const merged: UserData = {
+      ...DEFAULT_DATA,
+      ...parsed,
+      upgrades: { ...DEFAULT_DATA.upgrades, ...(parsed.upgrades || {}) },
+      settings: { ...DEFAULT_DATA.settings, ...(parsed.settings || {}) },
+      bestPerMode: { ...DEFAULT_DATA.bestPerMode, ...(parsed.bestPerMode || {}) },
+    };
+    // Old or manually edited saves should never be able to poison the game loop.
+    merged.coins = finiteAtLeast(merged.coins, 0);
+    merged.bestScore = finiteAtLeast(merged.bestScore, 0);
+    merged.bestTime = finiteAtLeast(merged.bestTime, 0);
+    merged.totalKills = finiteAtLeast(merged.totalKills, 0);
+    merged.totalCoins = finiteAtLeast(merged.totalCoins, 0);
+    merged.missionsPlayed = finiteAtLeast(merged.missionsPlayed, 0);
+    const aircraftIds = new Set(AIRCRAFT.map((aircraft) => aircraft.id));
+    const skinIds = new Set(SKINS.map((skin) => skin.id));
+    merged.unlockedAircraft = validStringArray(merged.unlockedAircraft, DEFAULT_DATA.unlockedAircraft).filter((id) => aircraftIds.has(id));
+    merged.unlockedSkins = validStringArray(merged.unlockedSkins, DEFAULT_DATA.unlockedSkins).filter((id) => skinIds.has(id));
+    if (!merged.unlockedAircraft.includes('tejas')) merged.unlockedAircraft.unshift('tejas');
+    if (!merged.unlockedSkins.includes('default')) merged.unlockedSkins.unshift('default');
+    merged.unlockedAchievements = validStringArray(merged.unlockedAchievements, []);
+    merged.selectedAircraft = merged.unlockedAircraft.includes(merged.selectedAircraft) && aircraftIds.has(merged.selectedAircraft) ? merged.selectedAircraft : 'tejas';
+    merged.selectedSkin = merged.unlockedSkins.includes(merged.selectedSkin) && skinIds.has(merged.selectedSkin) ? merged.selectedSkin : 'default';
+    for (const key of Object.keys(DEFAULT_DATA.upgrades)) {
+      const level = Number(merged.upgrades[key]);
+      merged.upgrades[key] = Number.isFinite(level) ? Math.max(0, Math.min(5, Math.floor(level))) : 0;
+    }
+    merged.settings.sfxVolume = clamp01(merged.settings.sfxVolume);
+    merged.settings.musicVolume = clamp01(merged.settings.musicVolume);
+    merged.settings.quality = merged.settings.quality === 'low' ? 'low' : 'high';
+    for (const key of Object.keys(DEFAULT_DATA.bestPerMode)) {
+      merged.bestPerMode[key as keyof UserData['bestPerMode']] = finiteAtLeast(merged.bestPerMode[key as keyof UserData['bestPerMode']], 0);
+    }
+    return merged;
+  } catch {
+    return { ...DEFAULT_DATA };
+  }
+}
+
+function finiteAtLeast(value: unknown, fallback: number): number {
+  const numeric = Number(value);
+  return Number.isFinite(numeric) ? Math.max(fallback, numeric) : fallback;
+}
+
+function clamp01(value: unknown): number {
+  const numeric = Number(value);
+  return Number.isFinite(numeric) ? Math.max(0, Math.min(1, numeric)) : 0;
+}
+
+function validStringArray(value: unknown, fallback: string[]): string[] {
+  if (!Array.isArray(value)) return [...fallback];
+  const result = value.filter((item): item is string => typeof item === 'string');
+  return result.length > 0 ? [...new Set(result)] : [...fallback];
+}
+
+export function saveData(data: UserData) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(data));
+  } catch {
+    // storage unavailable (private mode) — ignore
+  }
+}
+
+export function resetData(): UserData {
+  saveData(DEFAULT_DATA);
+  return { ...DEFAULT_DATA };
+}
+
+export function upgradeCost(id: string, level: number): number {
+  const def = UPGRADES.find((u) => u.id === id);
+  if (!def) return 0;
+  return Math.round(def.baseCost * Math.pow(def.costGrowth, level));
+}
+
+export function aircraftCost(id: string): number {
+  const def = AIRCRAFT.find((a) => a.id === id);
+  return def ? def.cost : 0;
+}
+
+export function skinCost(id: string): number {
+  const def = SKINS.find((s) => s.id === id);
+  return def ? def.cost : 0;
+}

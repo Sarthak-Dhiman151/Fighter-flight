@@ -1,0 +1,241 @@
+@import "tailwindcss";
+
+@theme {
+  --color-void: #080810;
+  --color-void-light: #0f0f1a;
+  --color-steel: #161622;
+  --color-steel-light: #1e1e30;
+  --color-slate-dark: #252538;
+  --color-slate-mid: #333348;
+  --color-ember: #c44a1e;
+  --color-ember-glow: #d96020;
+  --color-ice: #5a8abf;
+  --color-ice-glow: #6ea0d4;
+  --color-ash: #9a9ab0;
+  --color-fog: #6a6a80;
+  --color-bone: #d8d8e4;
+  --color-amber-dim: #a07830;
+  --color-amber: #c09030;
+  --color-steel-blue: #406080;
+  --color-danger: #b03030;
+  --color-ok: #3a7038;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulseRed {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; }
+}
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #080810;
+  font-family: 'Rajdhani', system-ui, sans-serif;
+  color: var(--color-bone);
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+  letter-spacing: 0.015em;
+}
+
+canvas {
+  display: block;
+  image-rendering: auto;
+}
+
+/* Shared utility classes for the gritty military UI */
+.panel {
+  background: rgba(14, 14, 22, 0.92);
+  border: 1px solid rgba(64, 96, 128, 0.2);
+  backdrop-filter: blur(6px);
+}
+.panel-subtle {
+  background: rgba(14, 14, 22, 0.72);
+  border: 1px solid rgba(64, 96, 128, 0.12);
+  backdrop-filter: blur(4px);
+}
+.panel-hover:hover {
+  border-color: rgba(90, 138, 191, 0.35);
+  background: rgba(22, 22, 36, 0.88);
+}
+
+.btn-primary {
+  background: linear-gradient(180deg, rgba(30, 22, 10, 0.95), rgba(18, 12, 6, 0.98));
+  border: 1px solid rgba(192, 144, 48, 0.4);
+  color: var(--color-amber);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  transition: all 0.15s ease;
+}
+.btn-primary:hover {
+  border-color: rgba(192, 144, 48, 0.7);
+  background: linear-gradient(180deg, rgba(50, 36, 16, 0.95), rgba(28, 18, 8, 0.98));
+  box-shadow: 0 0 12px rgba(192, 144, 48, 0.15);
+}
+.btn-primary:active {
+  transform: scale(0.98);
+}
+
+.btn-action {
+  background: linear-gradient(180deg, rgba(20, 30, 42, 0.92), rgba(14, 20, 30, 0.96));
+  border: 1px solid rgba(64, 96, 128, 0.3);
+  color: var(--color-ice);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  transition: all 0.15s ease;
+}
+.btn-action:hover {
+  border-color: rgba(90, 138, 191, 0.55);
+  color: var(--color-ice-glow);
+  box-shadow: 0 0 10px rgba(64, 96, 128, 0.15);
+}
+.btn-action:active {
+  transform: scale(0.98);
+}
+
+.btn-ghost {
+  background: rgba(22, 22, 36, 0.6);
+  border: 1px solid rgba(64, 96, 128, 0.15);
+  color: var(--color-ash);
+  font-weight: 600;
+  transition: all 0.15s ease;
+}
+.btn-ghost:hover {
+  background: rgba(30, 30, 48, 0.7);
+  border-color: rgba(64, 96, 128, 0.35);
+  color: var(--color-bone);
+}
+.btn-ghost:active {
+  transform: scale(0.98);
+}
+
+.btn-danger {
+  background: linear-gradient(180deg, rgba(40, 12, 12, 0.85), rgba(28, 8, 8, 0.92));
+  border: 1px solid rgba(176, 48, 48, 0.3);
+  color: #c06060;
+  font-weight: 600;
+  transition: all 0.15s ease;
+}
+.btn-danger:hover {
+  border-color: rgba(176, 48, 48, 0.5);
+  color: #d07070;
+}
+
+.stat-bar-bg {
+  background: rgba(20, 20, 32, 0.8);
+  border: 1px solid rgba(40, 60, 80, 0.15);
+}
+
+/* Section divider */
+.section-line {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(64, 96, 128, 0.25), transparent);
+}
+
+/* Range slider */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 9999px;
+  background: rgba(40, 40, 60, 0.6);
+  outline: none;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--color-ice);
+  border: 2px solid var(--color-void);
+  cursor: pointer;
+}
+input[type="range"]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--color-ice);
+  border: 2px solid var(--color-void);
+  cursor: pointer;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 5px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(8, 8, 16, 0.6);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(64, 96, 128, 0.25);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(64, 96, 128, 0.45);
+}
+
+/* Small icon button */
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(22, 22, 36, 0.6);
+  border: 1px solid rgba(64, 96, 128, 0.15);
+  color: var(--color-ash);
+  font-size: 14px;
+  font-weight: 700;
+  transition: all 0.15s ease;
+  cursor: pointer;
+}
+.icon-btn:hover {
+  background: rgba(30, 30, 48, 0.7);
+  border-color: rgba(64, 96, 128, 0.35);
+  color: var(--color-bone);
+}
+.icon-btn:active {
+  transform: scale(0.94);
+}
+
+/* Tag / badge */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.badge-amber {
+  background: rgba(160, 120, 48, 0.12);
+  color: var(--color-amber);
+  border: 1px solid rgba(160, 120, 48, 0.2);
+}
+.badge-ice {
+  background: rgba(64, 96, 128, 0.12);
+  color: var(--color-ice);
+  border: 1px solid rgba(64, 96, 128, 0.2);
+}
+.badge-danger {
+  background: rgba(176, 48, 48, 0.12);
+  color: #c06060;
+  border: 1px solid rgba(176, 48, 48, 0.2);
+}
+.badge-ok {
+  background: rgba(58, 112, 56, 0.12);
+  color: #5ab058;
+  border: 1px solid rgba(58, 112, 56, 0.2);
+}

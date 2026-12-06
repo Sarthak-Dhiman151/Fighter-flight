@@ -1,0 +1,219 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { GameCanvas } from './game/GameCanvas';
+import { RunResult } from './game/engine/game';
+import { ACHIEVEMENTS, AIRCRAFT_MAP } from './game/constants';
+import { aircraftCost, loadData, resetData, saveData, skinCost, upgradeCost } from './game/storage';
+import { GameMode, RunStats, Screen, UserData } from './game/types';
+import { audio } from './game/audio';
+import { MenuScreen } from './components/MenuScreen';
+import { HangarScreen } from './components/HangarScreen';
+import { AchievementsScreen } from './components/AchievementsScreen';
+import { SettingsScreen } from './components/SettingsScreen';
+import { GameOverOverlay } from './components/GameOverOverlay';
+import { PauseOverlay } from './components/PauseOverlay';
+
+export default function App() {
+  const [screen, setScreen] = useState<Screen>('menu');
+  const [userData, setUserData] = useState<UserData>(() => loadData());
+  const [mode, setMode] = useState<GameMode>('ENDLESS');
+  const [runKey, setRunKey] = useState(0);
+  const [runResult, setRunResult] = useState<RunResult | null>(null);
+  const [newAchievements, setNewAchievements] = useState<string[]>([]);
+  const [paused, setPaused] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+  const toastTimer = useRef<number | null>(null);
+
+  // keep userData in sync with engine result updates
+  const dataRef = useRef(userData);
+  dataRef.current = userData;
+
+  const persist = useCallback((next: UserData) => {
+    setUserData(next);
+    saveData(next);
+  }, []);
+
+  const showToast = useCallback((msg: string) => {
+    setToast(msg);
+    if (toastTimer.current) window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(null), 2600);
+  }, []);
+
+  useEffect(() => {
+    audio.setVolumes(userData.settings.sfxVolume, userData.settings.musicVolume);
+  }, [userData.settings.sfxVolume, userData.settings.musicVolume]);
+
+  // ---------- game flow ----------
+  const startGame = useCallback(() => {
+    audio.unlock();
+    audio.uiClick();
+    setRunResult(null);
+    setNewAchievements([]);
+    setPaused(false);
+    setRunKey((k) => k + 1);
+    setScreen('game');
+  }, []);
+
+  const handleGameOver = useCallback((result: RunResult) => {
+    const current = dataRef.current;
+    const missionsPlayed = current.missionsPlayed || 0;
+    const maxUpgrade = Math.max(0, ...Object.values(current.upgrades));
+
+    // apply persistent stats
+    const next: UserData = {
+      ...current,
+      coins: current.coins + result.coins,
+      bestScore: Math.max(current.bestScore, result.score),
+      bestTime: Math.max(current.bestTime, result.time),
+      totalKills: current.totalKills + result.kills,
+      totalCoins: current.totalCoins + result.coins,
+      bestPerMode: { ...current.bestPerMode, [result.mode]: Math.max(current.bestPerMode[result.mode], result.score) },
+      missionsPlayed: missionsPlayed + 1,
+    };
+
+    // achievement checking
+    const stats: RunStats = {
+      survivalTime: result.time,
+      kills: next.totalKills,
+      coinsCollected: next.totalCoins,
+      maxChain: result.maxChain,
+      damageTaken: result.damageTaken,
+      missionsPlayed: next.missionsPlayed,
+      unlockedAircraft: next.unlockedAircraft.length,
+      maxUpgradeLevel: maxUpgrade,
+    };
+    const earned: string[] = [];
+    for (const a of ACHIEVEMENTS) {
+      if (!next.unlockedAchievements.includes(a.id) && a.check(stats)) {
+        next.unlockedAchievements = [...next.unlockedAchievements, a.id];
+        earned.push(a.name);
+      }
+    }
+
+    saveData(next);
+    setUserData(next);
+    setRunResult(result);
+    setNewAchievements(earned);
+    if (earned.length > 0) audio.unlockSound();
+    audio.gameOver();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // ---------- hangar actions ----------
+  const selectAircraft = (id: string) => persist({ ...dataRef.current, selectedAircraft: id });
+  const unlockAircraft = (id: string) => {
+    const d = dataRef.current;
+    const cost = aircraftCost(id);
+    if (d.coins >= cost && !d.unlockedAircraft.includes(id)) {
+      persist({ ...d, coins: d.coins - cost, unlockedAircraft: [...d.unlockedAircraft, id] });
+      audio.unlockSound();
+      showToast(`${AIRCRAFT_MAP[id].name} unlocked!`);
+    }
+  };
+  const selectSkin = (id: string) => persist({ ...dataRef.current, selectedSkin: id });
+  const unlockSkin = (id: string) => {
+    const d = dataRef.current;
+    const cost = skinCost(id);
+    if (d.coins >= cost && !d.unlockedSkins.includes(id)) {
+      persist({ ...d, coins: d.coins - cost, unlockedSkins: [...d.unlockedSkins, id] });
+      audio.unlockSound();
+      showToast('Paint scheme unlocked!');
+    }
+  };
+  const upgrade = (id: string) => {
+    const d = dataRef.current;
+    const level = d.upgrades[id] || 0;
+    const cost = upgradeCost(id, level);
+    if (d.coins >= cost && level < 5) {
+      persist({ ...d, coins: d.coins - cost, upgrades: { ...d.upgrades, [id]: level + 1 } });
+      audio.unlockSound();
+      showToast('Upgrade installed!');
+    }
+  };
+
+  const doReset = () => {
+    const fresh = resetData();
+    setUserData(fresh);
+    setScreen('menu');
+    showToast('Save data wiped.');
+  };
+
+  const quitToMenu = () => {
+    audio.uiClick();
+    setPaused(false);
+    setScreen('menu');
+  };
+
+  // ---------- render ----------
+  return (
+    <div className="w-screen h-screen overflow-hidden bg-slate-950 text-white">
+      {screen === 'menu' && (
+        <MenuScreen
+          userData={userData}
+          mode={mode}
+          onModeChange={(m) => { setMode(m); audio.uiClick(); }}
+          onPlay={startGame}
+          onHangar={() => { setScreen('hangar'); audio.uiClick(); }}
+          onAchievements={() => { setScreen('achievements'); audio.uiClick(); }}
+          onSettings={() => { setScreen('settings'); audio.uiClick(); }}
+        />
+      )}
+
+      {screen === 'hangar' && (
+        <HangarScreen
+          userData={userData}
+          onSelectAircraft={selectAircraft}
+          onUnlockAircraft={unlockAircraft}
+          onSelectSkin={selectSkin}
+          onUnlockSkin={unlockSkin}
+          onUpgrade={upgrade}
+          onBack={() => setScreen('menu')}
+        />
+      )}
+
+      {screen === 'achievements' && (
+        <AchievementsScreen userData={userData} onBack={() => setScreen('menu')} />
+      )}
+
+      {screen === 'settings' && (
+        <SettingsScreen userData={userData} onUpdate={persist} onReset={doReset} onBack={() => setScreen('menu')} />
+      )}
+
+      {screen === 'game' && (
+        <div className="w-full h-full">
+          <GameCanvas
+            key={runKey}
+            mode={mode}
+            userData={userData}
+            paused={paused}
+            onGameOver={handleGameOver}
+            onPause={() => setPaused(true)}
+          />
+          {paused && !runResult && (
+            <PauseOverlay
+              onResume={() => setPaused(false)}
+              onRestart={() => { setPaused(false); startGame(); }}
+              onQuit={quitToMenu}
+            />
+          )}
+          {runResult && (
+            <GameOverOverlay
+              result={runResult}
+              userData={userData}
+              newAchievements={newAchievements}
+              onRetry={() => { setPaused(false); startGame(); }}
+              onMenu={quitToMenu}
+              onHangar={() => { setPaused(false); setScreen('hangar'); }}
+            />
+          )}
+        </div>
+      )}
+
+      {/* toast */}
+      {toast && (
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] bg-slate-800/95 border border-amber-400/40 text-amber-200 font-bold px-6 py-3 rounded-2xl shadow-xl animate-[fadeIn_0.3s_ease] pointer-events-none">
+          {toast}
+        </div>
+      )}
+    </div>
+  );
+}
