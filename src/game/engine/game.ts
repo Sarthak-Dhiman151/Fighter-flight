@@ -931,10 +931,10 @@ export class GameEngine {
       const alpha = Math.min(1, p.life * 2);
       ctx.save();
       ctx.globalAlpha = alpha;
-      ctx.font = 'bold 15px Rajdhani, sans-serif';
+      ctx.font = 'bold 15px "Chakra Petch", sans-serif';
       ctx.textAlign = 'center';
       ctx.fillStyle = p.color;
-      ctx.strokeStyle = 'rgba(0,0,0,0.6)';
+      ctx.strokeStyle = 'rgba(0,0,0,0.65)';
       ctx.lineWidth = 3;
       ctx.strokeText(p.text, p.x - ox, p.y - oy);
       ctx.fillText(p.text, p.x - ox, p.y - oy);
@@ -987,9 +987,9 @@ export class GameEngine {
     ctx.globalAlpha = alpha;
     ctx.translate(w / 2, h * 0.3);
     ctx.scale(scale, scale);
-    ctx.font = 'bold 34px Rajdhani, sans-serif';
+    ctx.font = 'bold 32px "Chakra Petch", sans-serif';
     ctx.textAlign = 'center';
-    ctx.strokeStyle = 'rgba(0,0,0,0.7)';
+    ctx.strokeStyle = 'rgba(0,0,0,0.75)';
     ctx.lineWidth = 6;
     ctx.strokeText(text, 0, 0);
     ctx.fillStyle = color;
@@ -1004,10 +1004,10 @@ export class GameEngine {
 
     // ---- top-left: score ----
     ctx.textAlign = 'left';
-    ctx.font = 'bold 13px Rajdhani, sans-serif';
-    ctx.fillStyle = 'rgba(200, 220, 255, 0.8)';
+    ctx.font = 'bold 11px "Chakra Petch", sans-serif';
+    ctx.fillStyle = 'rgba(200, 220, 255, 0.82)';
     ctx.fillText('SCORE', pad, pad + 14);
-    ctx.font = 'bold 40px Orbitron, monospace';
+    ctx.font = 'bold 38px Orbitron, "JetBrains Mono", monospace';
     ctx.fillStyle = '#ffffff';
     ctx.strokeStyle = 'rgba(0,0,0,0.5)';
     ctx.lineWidth = 4;
@@ -1015,23 +1015,23 @@ export class GameEngine {
     ctx.strokeText(scoreText, pad, pad + 52);
     ctx.fillText(scoreText, pad, pad + 52);
 
-    ctx.font = 'bold 12px Rajdhani, sans-serif';
-    ctx.fillStyle = 'rgba(255, 210, 90, 0.9)';
+    ctx.font = 'bold 12px "JetBrains Mono", monospace';
+    ctx.fillStyle = 'rgba(255, 210, 90, 0.92)';
     ctx.fillText(`BEST ${Math.max(this.userData.bestScore, Math.floor(this.score)).toLocaleString()}`, pad, pad + 72);
 
     // combo
     if (this.combo > 1) {
-      ctx.font = 'bold 18px Orbitron, monospace';
+      ctx.font = 'bold 18px Orbitron, "JetBrains Mono", monospace';
       ctx.fillStyle = '#ffd700';
       ctx.fillText(`COMBO x${this.combo}`, pad, pad + 96);
     }
 
     // ---- top-center: timer + mode ----
     ctx.textAlign = 'center';
-    ctx.font = 'bold 11px Rajdhani, sans-serif';
-    ctx.fillStyle = 'rgba(200, 220, 255, 0.75)';
+    ctx.font = 'bold 11px "Chakra Petch", sans-serif';
+    ctx.fillStyle = 'rgba(200, 220, 255, 0.8)';
     ctx.fillText(MODE_CONFIG[this.mode].label, w / 2, pad + 12);
-    ctx.font = 'bold 26px Orbitron, monospace';
+    ctx.font = 'bold 25px "JetBrains Mono", Orbitron, monospace';
     ctx.fillStyle = '#e6f1ff';
     ctx.strokeText(FORMAT.time(this.time), w / 2, pad + 40);
     ctx.fillText(FORMAT.time(this.time), w / 2, pad + 40);
@@ -1039,10 +1039,10 @@ export class GameEngine {
     // ---- top-right: coins (offset left of pause button) ----
     const coinRight = w - pad - 56;
     ctx.textAlign = 'right';
-    ctx.font = 'bold 11px Rajdhani, sans-serif';
-    ctx.fillStyle = 'rgba(200, 220, 255, 0.75)';
+    ctx.font = 'bold 11px "Chakra Petch", sans-serif';
+    ctx.fillStyle = 'rgba(200, 220, 255, 0.8)';
     ctx.fillText('COINS', coinRight, pad + 14);
-    ctx.font = 'bold 20px Orbitron, monospace';
+    ctx.font = 'bold 20px "JetBrains Mono", Orbitron, monospace';
     ctx.fillStyle = '#ffd700';
     ctx.fillText(`${Math.floor(this.coins).toLocaleString()}`, coinRight, pad + 34);
 
@@ -1100,7 +1100,7 @@ export class GameEngine {
       const bw = Math.min(240, w * 0.28);
       const bx = w - pad - bw;
       const by = h - pad - 52;
-      ctx.font = 'bold 11px Rajdhani, sans-serif';
+      ctx.font = 'bold 11px "Chakra Petch", sans-serif';
       ctx.fillStyle = 'rgba(200,220,255,0.8)';
       ctx.textAlign = 'left';
       ctx.fillText('BOOST', bx, by - 6);
@@ -1136,7 +1136,7 @@ export class GameEngine {
       const ax = w / 2;
       const ay = h - pad - 40;
       ctx.textAlign = 'center';
-      ctx.font = 'bold 11px Rajdhani, sans-serif';
+      ctx.font = 'bold 11px "Chakra Petch", sans-serif';
       ctx.fillStyle = 'rgba(200,220,255,0.8)';
       ctx.fillText(this.player.def.abilityName.toUpperCase(), ax, ay - 8);
       const cdRatio = this.player.abilityReady ? 1 : 1 - this.player.abilityCooldownLeft / this.player.def.abilityCooldown;
@@ -1151,9 +1151,9 @@ export class GameEngine {
         ctx.arc(ax, ay, 15, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * cdRatio);
         ctx.stroke();
       }
-      ctx.font = 'bold 13px Rajdhani, sans-serif';
-      ctx.fillStyle = this.player.abilityReady ? '#4ade80' : 'rgba(255,255,255,0.4)';
-      ctx.fillText(this.player.abilityReady ? 'E' : `${Math.ceil(this.player.abilityCooldownLeft)}`, ax, ay + 5);
+      ctx.font = 'bold 12px "JetBrains Mono", monospace';
+      ctx.fillStyle = this.player.abilityReady ? '#4ade80' : 'rgba(255,255,255,0.5)';
+      ctx.fillText(this.player.abilityReady ? 'E' : `${Math.ceil(this.player.abilityCooldownLeft)}`, ax, ay + 4);
     }
 
     ctx.restore();
