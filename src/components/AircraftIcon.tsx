@@ -31,6 +31,7 @@ interface Props {
   aircraftId?: string;
   skinId?: string;
   size?: number;
+  responsive?: boolean;
   mirrored?: boolean;
   animated?: boolean;
   className?: string;
@@ -47,6 +48,7 @@ export const AircraftIcon: React.FC<Props> = ({
   aircraftId = 'tejas',
   skinId,
   size = 120,
+  responsive = false,
   mirrored = false,
   animated = false,
   className = '',
@@ -169,11 +171,11 @@ export const AircraftIcon: React.FC<Props> = ({
       }}
     >
       <svg
-        width={size}
-        height={size * 0.78}
+        width={responsive ? undefined : size}
+        height={responsive ? undefined : size * 0.78}
         viewBox="0 0 120 84"
         aria-hidden="true"
-        className={`overflow-visible ${animated ? 'jet-hover' : ''}`}
+        className={`overflow-visible ${responsive ? 'w-full h-full' : ''} ${animated ? 'jet-hover' : ''}`}
       >
         <defs>
           <radialGradient id={`glow-${uid}`} cx="50%" cy="50%" r="50%">

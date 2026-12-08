@@ -393,7 +393,7 @@ export default function App() {
 
   // ---------- render ----------
   return (
-    <div className="w-screen h-screen overflow-hidden bg-void text-bone">
+    <div className="w-full h-dvh overflow-hidden bg-void text-bone">
       {screen === 'menu' && (
         <MenuScreen
           userData={userData}

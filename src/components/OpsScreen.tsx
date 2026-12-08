@@ -33,10 +33,7 @@ export const OpsScreen: React.FC<Props> = ({
   return (
     <div className="w-full h-full brutal-bg flex flex-col">
       {/* Header */}
-      <header
-        style={{ paddingTop: 'calc(0.75rem + env(safe-area-inset-top, 0px))' }}
-        className="flex-shrink-0 px-4 sm:px-6 pb-3 bg-[#08080a] border-b-2 border-[#2e2e38]"
-      >
+      <header className="safe-header bar-material flex-shrink-0 border-b-2 border-[#2e2e38]">
         <div className="max-w-3xl mx-auto flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <button
@@ -59,10 +56,7 @@ export const OpsScreen: React.FC<Props> = ({
       </header>
 
       {/* Body */}
-      <div
-        style={{ paddingBottom: 'calc(1.5rem + env(safe-area-inset-bottom, 0px))' }}
-        className="flex-1 overflow-y-auto px-4 sm:px-6 pt-5"
-      >
+      <div className="safe-body flex-1 overflow-y-auto pt-4 sm:pt-5">
         <div className="max-w-3xl mx-auto space-y-5">
           {/* 1. Pilot Commission & Rank Progression */}
           <section aria-label="Pilot rank" className="panel p-4 space-y-3">
