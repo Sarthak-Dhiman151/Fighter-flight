@@ -68,7 +68,7 @@
   }
 }
 
-/* ---------- Root, Focus & Browser Surfaces ---------- */
+/* ---------- Root, Focus & Dynamic Viewport Lock ---------- */
 :root {
   color-scheme: dark;
   accent-color: #ff4d00;
@@ -80,7 +80,9 @@
 }
 
 html, body, #root {
+  width: 100%;
   height: 100%;
+  height: 100dvh;
   margin: 0;
   overflow: hidden;
   background: var(--color-void);
@@ -109,25 +111,222 @@ html, body, #root {
   outline-offset: 2px;
 }
 
-/* ---------- Safe Area Helpers ---------- */
+/* ---------- Safe Area Helpers (Fluid Across Phone Sizes) ---------- */
 .safe-screen {
-  padding-top: max(0.85rem, env(safe-area-inset-top, 0px));
-  padding-bottom: max(0.85rem, env(safe-area-inset-bottom, 0px));
-  padding-left: max(1rem, env(safe-area-inset-left, 0px));
-  padding-right: max(1rem, env(safe-area-inset-right, 0px));
+  padding-top: max(clamp(0.45rem, 1.4dvh, 0.85rem), env(safe-area-inset-top, 0px));
+  padding-bottom: max(clamp(0.45rem, 1.4dvh, 0.85rem), env(safe-area-inset-bottom, 0px));
+  padding-left: max(clamp(0.75rem, 3vw, 1.15rem), env(safe-area-inset-left, 0px));
+  padding-right: max(clamp(0.75rem, 3vw, 1.15rem), env(safe-area-inset-right, 0px));
 }
 
 .safe-header {
-  padding-top: max(0.75rem, env(safe-area-inset-top, 0px));
-  padding-left: max(1.15rem, env(safe-area-inset-left, 0px));
-  padding-right: max(1.15rem, env(safe-area-inset-right, 0px));
-  padding-bottom: 0.75rem;
+  padding-top: max(clamp(0.45rem, 1.3dvh, 0.75rem), env(safe-area-inset-top, 0px));
+  padding-left: max(clamp(0.75rem, 3vw, 1.15rem), env(safe-area-inset-left, 0px));
+  padding-right: max(clamp(0.75rem, 3vw, 1.15rem), env(safe-area-inset-right, 0px));
+  padding-bottom: clamp(0.45rem, 1.2dvh, 0.75rem);
 }
 
 .safe-body {
-  padding-left: max(1rem, env(safe-area-inset-left, 0px));
-  padding-right: max(1rem, env(safe-area-inset-right, 0px));
-  padding-bottom: max(1.5rem, env(safe-area-inset-bottom, 0px));
+  padding-left: max(clamp(0.75rem, 3vw, 1.15rem), env(safe-area-inset-left, 0px));
+  padding-right: max(clamp(0.75rem, 3vw, 1.15rem), env(safe-area-inset-right, 0px));
+  padding-bottom: max(clamp(0.85rem, 2.2dvh, 1.5rem), env(safe-area-inset-bottom, 0px));
+}
+
+/* ---------- Zero-Scroll Viewport-Adaptive Home Screen ---------- */
+.home-shell {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding-top: max(clamp(0.4rem, 1.5dvh, 1rem), env(safe-area-inset-top, 0px));
+  padding-bottom: max(clamp(0.4rem, 1.5dvh, 1rem), env(safe-area-inset-bottom, 0px));
+  padding-left: max(clamp(0.75rem, 3.2vw, 1.25rem), env(safe-area-inset-left, 0px));
+  padding-right: max(clamp(0.75rem, 3.2vw, 1.25rem), env(safe-area-inset-right, 0px));
+}
+
+.home-frame {
+  flex: 1 1 0%;
+  min-height: 0;
+  width: 100%;
+  max-width: 36rem;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(0.4rem, 1.6dvh, 1.25rem);
+}
+
+.home-header {
+  flex-shrink: 0;
+  padding-bottom: clamp(0.35rem, 1.1dvh, 0.75rem);
+  border-bottom: 2px solid #2e2e38;
+}
+
+.home-main {
+  flex: 1 1 0%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: clamp(0.4rem, 1.6dvh, 1.25rem);
+}
+
+.home-col-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(0.45rem, 1.8dvh, 1.15rem);
+  min-height: 0;
+}
+
+.home-col-right {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(0.4rem, 1.5dvh, 0.9rem);
+  min-height: 0;
+}
+
+.home-title {
+  font-size: clamp(1.6rem, min(8.2vw, 5.2dvh), 3.1rem);
+  line-height: 0.94;
+}
+
+.home-stage {
+  padding: clamp(0.5rem, 1.5dvh, 0.95rem) clamp(0.75rem, 2.5vw, 1rem);
+}
+
+.home-jet {
+  width: clamp(68px, min(26vw, 14dvh), 116px);
+  height: clamp(53px, min(20vw, 10.9dvh), 90px);
+  flex-shrink: 0;
+}
+
+.home-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 640px) {
+  .home-mode-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.home-mode-cell {
+  min-height: clamp(44px, 7.2dvh, 66px);
+  padding: clamp(0.4rem, 1.1dvh, 0.75rem) 0.7rem;
+}
+
+.home-launch {
+  min-height: clamp(48px, 7.4dvh, 60px);
+  padding: clamp(0.45rem, 1.2dvh, 0.85rem) 1.15rem;
+}
+
+.home-nav-btn {
+  min-height: clamp(44px, 6.2dvh, 50px);
+  padding: 0.35rem 0.65rem;
+}
+
+.home-inline-hi {
+  display: none;
+}
+
+/* Compact vertical screens (small portrait phones / split-screen) */
+@media (max-height: 580px) and (orientation: portrait) {
+  .home-title-break {
+    display: none;
+  }
+  .home-title-space::after {
+    content: " ";
+  }
+  .home-title {
+    font-size: clamp(1.35rem, 6.2vw, 1.9rem);
+  }
+  .home-footer {
+    display: none;
+  }
+  .home-inline-hi {
+    display: inline;
+  }
+}
+
+/* Mobile & Handheld Landscape (Android APK sensorLandscape + mobile web landscape) */
+@media (orientation: landscape) and (max-height: 560px) {
+  .home-frame {
+    max-width: 54rem;
+    gap: clamp(0.3rem, 1.2dvh, 0.65rem);
+  }
+  .home-main {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.15fr);
+    gap: clamp(0.65rem, 2vw, 1.25rem);
+    align-items: stretch;
+  }
+  .home-col-left {
+    justify-content: space-between;
+  }
+  .home-col-right {
+    justify-content: space-between;
+  }
+  .home-stage {
+    flex: 1 1 0%;
+    min-height: 0;
+  }
+  .home-title {
+    font-size: clamp(1.35rem, 5.8dvh, 2.2rem);
+  }
+  .home-jet {
+    width: clamp(66px, 24dvh, 108px);
+    height: clamp(51px, 18.7dvh, 84px);
+  }
+  .home-mode-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    flex: 1 1 0%;
+    min-height: 0;
+  }
+  .home-mode-cell {
+    min-height: 44px;
+    padding: clamp(0.3rem, 1dvh, 0.55rem) 0.65rem;
+  }
+  .home-launch {
+    min-height: clamp(46px, 12.5dvh, 56px);
+  }
+  .home-nav-btn {
+    min-height: 44px;
+  }
+  .home-footer {
+    display: none;
+  }
+  .home-inline-hi {
+    display: inline;
+  }
+}
+
+/* Landscape-adaptive Debrief Modal */
+.debrief-panel {
+  max-width: 28rem;
+  max-height: calc(100dvh - 1.5rem);
+  overflow-y: auto;
+}
+
+.debrief-grid {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.65rem, 1.8dvh, 1rem);
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .debrief-panel {
+    max-width: 48rem;
+  }
+  .debrief-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 1rem;
+    align-items: center;
+  }
 }
 
 canvas {
@@ -185,7 +384,9 @@ dialog.flight-dialog {
   color: var(--color-bone);
   box-shadow: 8px 8px 0px #000000;
   max-width: 34rem;
-  width: calc(100% - 2rem);
+  max-height: calc(100dvh - 1.5rem);
+  overflow-y: auto;
+  width: calc(100% - 1.5rem);
 }
 
 dialog.flight-dialog::backdrop {
@@ -399,6 +600,11 @@ input[type="range"]::-moz-range-thumb {
   background: #ff4d00;
   color: #08080a;
   border: 1px solid #ff4d00;
+}
+.badge-sky {
+  background: #191922;
+  color: #f2efe9;
+  border: 1px solid #3a3a46;
 }
 .badge-ice {
   background: #f2efe9;

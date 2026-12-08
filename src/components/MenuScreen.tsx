@@ -117,79 +117,83 @@ export const MenuScreen: React.FC<Props> = ({
   }, [onPlay]);
 
   return (
-    <div className="w-full h-full brutal-bg flex flex-col">
-      <div className="safe-screen h-full w-full overflow-y-auto">
-        <div className="min-h-full w-full max-w-xl mx-auto flex flex-col justify-between gap-6 py-1">
-          {/* Top Bar */}
-          <header className="flex items-center justify-between gap-3 border-b-2 border-[#2e2e38] pb-3">
-            <div className="flex items-center gap-2.5 font-mono text-xs min-w-0">
-              <span
-                aria-hidden="true"
-                className="inline-flex h-4 w-3 overflow-hidden flex-col border border-white/20 flex-shrink-0"
-              >
-                <span className="flex-1 bg-[#FF9933]" />
-                <span className="flex-1 bg-white" />
-                <span className="flex-1 bg-[#138808]" />
-              </span>
-              <span className="text-[#ff4d00] font-bold flex-shrink-0">
-                {rank.code}
-              </span>
-              <span className="text-[#2e2e38]" aria-hidden="true">/</span>
-              <span className="text-bone font-bold flex-shrink-0">&#x20b9; {userData.coins.toLocaleString()}</span>
-              <span className="text-[#2e2e38] hidden sm:inline" aria-hidden="true">/</span>
-              <span className="text-fog hidden sm:inline truncate">
-                HI <strong className="text-bone">{userData.bestScore.toLocaleString()}</strong>
-              </span>
-            </div>
+    <div className="home-shell brutal-bg">
+      <div className="home-frame">
+        {/* Top Bar */}
+        <header className="home-header flex items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2 font-mono text-xs min-w-0">
+            <span
+              aria-hidden="true"
+              className="inline-flex h-4 w-3 overflow-hidden flex-col border border-white/20 flex-shrink-0"
+            >
+              <span className="flex-1 bg-[#FF9933]" />
+              <span className="flex-1 bg-white" />
+              <span className="flex-1 bg-[#138808]" />
+            </span>
+            <span className="text-[#ff4d00] font-bold flex-shrink-0">
+              {rank.code}
+            </span>
+            <span className="text-[#2e2e38]" aria-hidden="true">/</span>
+            <span className="text-bone font-bold flex-shrink-0">
+              &#x20b9; {userData.coins.toLocaleString()}
+            </span>
+            <span className="text-[#2e2e38] hidden sm:inline" aria-hidden="true">/</span>
+            <span className="text-fog hidden sm:inline truncate">
+              BEST <strong className="text-bone">{userData.bestScore.toLocaleString()}</strong>
+            </span>
+          </div>
 
-            <div className="flex items-center gap-2 flex-shrink-0">
-              <button
-                type="button"
-                onClick={openBriefing}
-                className="icon-btn"
-                aria-label="Controls and rules"
-              >
-                ?
-              </button>
-              <button
-                type="button"
-                onClick={onSettings}
-                className="icon-btn"
-                aria-label="Settings"
-              >
-                <SlidersHorizontal className="w-4 h-4" />
-              </button>
-            </div>
-          </header>
+          <div className="flex items-center gap-2 flex-shrink-0">
+            <button
+              type="button"
+              onClick={openBriefing}
+              className="icon-btn"
+              aria-label="Controls and systems"
+            >
+              ?
+            </button>
+            <button
+              type="button"
+              onClick={onSettings}
+              className="icon-btn"
+              aria-label="Settings"
+            >
+              <SlidersHorizontal className="w-4 h-4" />
+            </button>
+          </div>
+        </header>
 
-          {/* Center Stack */}
-          <main className="flex flex-col gap-5 my-auto">
-            {/* Title */}
-            <div className="border-l-4 border-[#ff4d00] pl-4">
-              <h1 className="font-hero text-4xl sm:text-5xl font-black leading-[0.95] text-bone">
-                AKASH
-                <br />
-                RAKSHAK
+        {/* Adaptive Main Grid (Single-Column Poster in Portrait/Desktop, 2-Column Cockpit Split in Mobile Landscape) */}
+        <main className="home-main">
+          {/* Left / Upper Zone: Title + Active Fighter Stage */}
+          <div className="home-col-left">
+            <div className="border-l-4 border-[#ff4d00] pl-3.5 flex-shrink-0">
+              <h1 className="home-title font-hero font-black text-bone">
+                <span className="home-title-space">AKASH</span>
+                <br className="home-title-break" />
+                <span>RAKSHAK</span>
               </h1>
-              <p className="font-mono text-xs text-fog mt-2">
+              <p className="font-mono text-[11px] sm:text-xs text-fog mt-1.5 truncate">
                 IAF missile-evasion arcade
+                <span className="home-inline-hi">
+                  {' '}// BEST {userData.bestPerMode[mode].toLocaleString()}
+                </span>
               </p>
             </div>
 
-            {/* Minimal Fighter Stage */}
             <section
               aria-label="Active fighter"
-              className="panel px-4 py-3 flex items-center justify-between gap-3"
+              className="panel home-stage flex items-center justify-between gap-3"
             >
-              <div className="min-w-0">
-                <div className="font-mono text-xs text-fog truncate">
+              <div className="min-w-0 flex flex-col justify-center">
+                <div className="font-mono text-[11px] sm:text-xs text-fog truncate">
                   {def.tag} // {modDef.name}
                 </div>
-                <div className="font-display text-2xl font-bold text-bone leading-tight truncate">
+                <div className="font-display text-xl sm:text-2xl font-bold text-bone leading-tight truncate">
                   {def.name}
                 </div>
                 {unlockedList.length > 1 && (
-                  <div className="flex items-center gap-1.5 mt-2.5">
+                  <div className="flex items-center gap-1.5 mt-2">
                     <button
                       type="button"
                       onClick={() => cycleAircraft(-1)}
@@ -213,16 +217,19 @@ export const MenuScreen: React.FC<Props> = ({
               <AircraftIcon
                 aircraftId={def.id}
                 skinId={userData.selectedSkin}
-                size={108}
+                responsive
                 animated
+                className="home-jet"
               />
             </section>
+          </div>
 
-            {/* Shared-Border 4-Cell Brutalist Mode Matrix */}
+          {/* Right / Lower Zone: Mode Matrix + Primary Launch + 3-Cell Nav */}
+          <div className="home-col-right">
             <div
               role="radiogroup"
               aria-label="Mission mode"
-              className="grid grid-cols-2 sm:grid-cols-4 bg-[#2e2e38] border-2 border-[#2e2e38] gap-[2px]"
+              className="home-mode-grid bg-[#2e2e38] border-2 border-[#2e2e38] gap-[2px]"
             >
               {MODES.map((m) => {
                 const active = mode === m.id;
@@ -233,7 +240,7 @@ export const MenuScreen: React.FC<Props> = ({
                     role="radio"
                     aria-checked={active}
                     onClick={() => onModeChange(m.id)}
-                    className={`min-h-[64px] p-3 text-left flex flex-col justify-between cursor-pointer transition-colors ${
+                    className={`home-mode-cell text-left flex flex-col justify-between cursor-pointer transition-colors ${
                       active
                         ? 'bg-[#f2efe9] text-[#08080a]'
                         : 'bg-[#0e0e12] text-bone hover:bg-[#16161d]'
@@ -245,7 +252,11 @@ export const MenuScreen: React.FC<Props> = ({
                       </span>
                       {active && <Check className="w-3.5 h-3.5 stroke-[2.5] flex-shrink-0" />}
                     </div>
-                    <span className={`font-mono text-[11px] mt-2 ${active ? 'text-[#08080a]/75 font-bold' : 'text-fog'}`}>
+                    <span
+                      className={`font-mono text-[11px] mt-1 ${
+                        active ? 'text-[#08080a]/75 font-bold' : 'text-fog'
+                      }`}
+                    >
                       {m.sub}
                     </span>
                   </button>
@@ -253,31 +264,30 @@ export const MenuScreen: React.FC<Props> = ({
               })}
             </div>
 
-            {/* Primary Launch Block + 3-Cell Navigation */}
-            <div className="space-y-3 pt-1">
+            <div className="flex flex-col gap-2">
               <button
                 type="button"
                 onClick={onPlay}
-                className="btn-launch w-full min-h-[58px] px-5 py-3.5 flex items-center justify-between gap-3"
+                className="btn-launch home-launch w-full flex items-center justify-between gap-3"
               >
-                <span className="font-display text-xl font-bold">Launch</span>
-                <span className="inline-flex items-center gap-2 font-mono text-xs font-bold">
-                  <span>{activeMode.name} // {def.name}</span>
-                  <ArrowRight className="w-4 h-4 stroke-[2.5]" />
+                <span className="font-display text-lg sm:text-xl font-bold">Launch</span>
+                <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold truncate">
+                  <span className="truncate">{activeMode.name} // {def.name}</span>
+                  <ArrowRight className="w-4 h-4 stroke-[2.5] flex-shrink-0" />
                 </span>
               </button>
 
-              <div className="grid grid-cols-3 gap-2.5">
+              <div className="grid grid-cols-3 gap-2">
                 <button
                   type="button"
                   onClick={onOps}
-                  className="btn-ghost min-h-[48px] px-3 py-2.5 flex items-center justify-between gap-1.5 text-sm"
+                  className="btn-ghost home-nav-btn flex items-center justify-between gap-1 text-xs sm:text-sm"
                 >
                   <span>Ops</span>
                   {supplyReady ? (
                     <span className="badge badge-amber">!</span>
                   ) : (
-                    <span className="font-mono text-xs text-fog">
+                    <span className="font-mono text-[11px] text-fog">
                       LV{rank.level}
                     </span>
                   )}
@@ -286,13 +296,13 @@ export const MenuScreen: React.FC<Props> = ({
                 <button
                   type="button"
                   onClick={onHangar}
-                  className="btn-action min-h-[48px] px-3 py-2.5 flex items-center justify-between gap-1.5 text-sm"
+                  className="btn-action home-nav-btn flex items-center justify-between gap-1 text-xs sm:text-sm"
                 >
                   <span>Hangar</span>
                   {affordableCount > 0 ? (
                     <span className="badge badge-amber">+{affordableCount}</span>
                   ) : (
-                    <span className="font-mono text-xs opacity-60">
+                    <span className="font-mono text-[11px] opacity-60">
                       {unlockedList.length}/{AIRCRAFT.length}
                     </span>
                   )}
@@ -301,23 +311,23 @@ export const MenuScreen: React.FC<Props> = ({
                 <button
                   type="button"
                   onClick={onAchievements}
-                  className="btn-ghost min-h-[48px] px-3 py-2.5 flex items-center justify-between gap-1.5 text-sm"
+                  className="btn-ghost home-nav-btn flex items-center justify-between gap-1 text-xs sm:text-sm"
                 >
                   <span>Records</span>
-                  <span className="font-mono text-xs text-fog">
+                  <span className="font-mono text-[11px] text-fog">
                     {userData.unlockedAchievements.length}/{ACHIEVEMENTS.length}
                   </span>
                 </button>
               </div>
             </div>
-          </main>
+          </div>
+        </main>
 
-          {/* Minimal Footer */}
-          <footer className="font-mono text-[11px] text-fog flex items-center justify-between pt-2 border-t border-[#2e2e38]/60">
-            <span>Mode HI: {userData.bestPerMode[mode].toLocaleString()}</span>
-            <span>Enter to launch</span>
-          </footer>
-        </div>
+        {/* Minimal Footer (Automatically hidden on compact/landscape viewports where inline BEST is shown) */}
+        <footer className="home-footer flex-shrink-0 font-mono text-[11px] text-fog flex items-center justify-between pt-2 border-t border-[#2e2e38]/60">
+          <span>Mode BEST: {userData.bestPerMode[mode].toLocaleString()}</span>
+          <span>Enter to launch</span>
+        </footer>
       </div>
 
       {/* Brutalist Flight Controls & Systems Dialog */}
@@ -329,9 +339,9 @@ export const MenuScreen: React.FC<Props> = ({
           if (e.target === e.currentTarget) closeBriefing();
         }}
       >
-        <div className="p-5 space-y-4">
-          <div className="flex items-center justify-between border-b-2 border-[#2e2e38] pb-3">
-            <h2 id="briefing-title" className="font-display text-lg font-bold text-bone">
+        <div className="p-4 sm:p-5 space-y-3.5">
+          <div className="flex items-center justify-between border-b-2 border-[#2e2e38] pb-2.5">
+            <h2 id="briefing-title" className="font-display text-base sm:text-lg font-bold text-bone">
               Controls &amp; systems
             </h2>
             <button
@@ -344,7 +354,7 @@ export const MenuScreen: React.FC<Props> = ({
             </button>
           </div>
 
-          <div className="space-y-2 text-xs text-ash leading-relaxed border-l-4 border-[#ff4d00] pl-3">
+          <div className="space-y-1.5 text-xs text-ash leading-relaxed border-l-4 border-[#ff4d00] pl-3">
             <p>
               <strong className="text-bone">Chain blasts &amp; Near-Misses:</strong> Lure missiles into each other for chain explosions, or skim past missiles at close range to recharge boost.
             </p>
@@ -354,15 +364,15 @@ export const MenuScreen: React.FC<Props> = ({
           </div>
 
           <div className="grid sm:grid-cols-2 bg-[#2e2e38] border-2 border-[#2e2e38] gap-[2px] text-xs">
-            <div className="bg-[#0e0e12] p-3.5 space-y-1.5">
-              <div className="font-display font-bold text-sm text-bone mb-2">Touch</div>
+            <div className="bg-[#0e0e12] p-3 space-y-1">
+              <div className="font-display font-bold text-sm text-bone mb-1.5">Touch</div>
               <div className="text-ash"><strong className="text-bone">Stick:</strong> Steer aircraft</div>
               <div className="text-ash"><strong className="text-bone">Boost / Brake:</strong> Speed or tight turn</div>
               <div className="text-ash"><strong className="text-bone">Flare / Special:</strong> Countermeasures</div>
             </div>
 
-            <div className="bg-[#0e0e12] p-3.5 space-y-1.5 font-mono">
-              <div className="font-display font-bold text-sm text-bone mb-2">Keyboard</div>
+            <div className="bg-[#0e0e12] p-3 space-y-1 font-mono">
+              <div className="font-display font-bold text-sm text-bone mb-1.5">Keyboard</div>
               <div className="text-ash"><strong className="text-bone">A / D</strong> Steer</div>
               <div className="text-ash"><strong className="text-bone">Space</strong> Boost &middot; <strong className="text-bone">S</strong> Brake</div>
               <div className="text-ash"><strong className="text-bone">F</strong> Flares &middot; <strong className="text-bone">E</strong> Ability</div>
@@ -372,7 +382,7 @@ export const MenuScreen: React.FC<Props> = ({
           <button
             type="button"
             onClick={closeBriefing}
-            className="btn-action w-full min-h-[44px] py-2.5 text-sm"
+            className="btn-action w-full min-h-[44px] py-2 text-sm"
           >
             Close
           </button>
