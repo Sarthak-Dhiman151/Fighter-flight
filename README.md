@@ -58,6 +58,13 @@ Six unlockable aircraft, each with its own handling, armor and special ability:
 - Native tactile haptics for hits, flares, abilities, near-misses, and chain explosions.
 
 
+## Releases
+
+| Release | Description |
+| --- | --- |
+| [v1.1.0](https://github.com/Sarthak-Dhiman151/Fighter-flight/releases/tag/v1.1.0) | UI redesign, new gameplay systems, and Squadron Ops and progression updates for Android and Web. |
+| [v1.0.0](https://github.com/Sarthak-Dhiman151/Fighter-flight/releases/tag/v1.0.0) | First Android and Web release, introducing the installable APK, mobile controls, native haptics, and offline support. |
+
 ## Project structure
 
 ```
