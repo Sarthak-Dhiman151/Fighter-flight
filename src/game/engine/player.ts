@@ -1,4 +1,4 @@
-import { AircraftDef, EngineStats, SkinDef } from '../types';
+import { AircraftDef, EngineStats, SkinDef, TacticalModId } from '../types';
 import { GAME_CONFIG } from '../constants';
 
 export class Player {
@@ -16,23 +16,36 @@ export class Player {
   boosting = false;
   alive = true;
 
+  shieldTimer = 0;
+  overdriveTimer = 0;
+
   stats: EngineStats;
   def: AircraftDef;
   skin: SkinDef;
+  modId: TacticalModId;
 
   // ability state
   abilityCooldownLeft = 0;
+  abilityCooldownEffective: number;
   abilityActive = 0;         // seconds remaining for timed abilities
   abilityReady = true;
-  // track boost drain total for regen-boost passive
   private boostRegenMult = 1;
 
-  constructor(x: number, y: number, def: AircraftDef, upgrades: Record<string, number>, skin: SkinDef) {
+  constructor(
+    x: number,
+    y: number,
+    def: AircraftDef,
+    upgrades: Record<string, number>,
+    skin: SkinDef,
+    modId: TacticalModId = 'wingtip_dynamo',
+    commandBonusMult = 1,
+  ) {
     this.x = x;
     this.y = y;
     this.angle = -Math.PI / 2;
     this.def = def;
     this.skin = skin;
+    this.modId = modId;
     this.boostMeter = this.maxBoost;
 
     const engineLvl = upgrades.engine || 0;
@@ -52,15 +65,22 @@ export class Player {
       armor: def.armor + armorLvl,
       boostPower: def.boostPower * boostMult,
       boostDrain: def.boostDrain * (def.abilityId === 'fastregen' ? 0.8 : 1),
-      coinBonus: 1 + (upgrades.salvage || 0) * 0.25,
+      coinBonus: (1 + (upgrades.salvage || 0) * 0.25) * commandBonusMult,
     };
     this.boostRegenMult = boostRegen;
     this.maxHealth = this.stats.armor;
     this.health = this.maxHealth;
+
+    const cdMult = modId === 'overclock_core' ? 0.75 : 1;
+    this.abilityCooldownEffective = Math.round(def.abilityCooldown * cdMult * 10) / 10;
   }
 
   get speedRatio(): number {
     return Math.min(1, this.speed / (this.stats.maxSpeed * this.stats.boostPower));
+  }
+
+  restoreBoost(amount: number) {
+    this.boostMeter = Math.min(this.maxBoost, this.boostMeter + amount);
   }
 
   update(dt: number, input: {
@@ -87,11 +107,16 @@ export class Player {
     }
 
     // ---- throttle ----
-    this.boosting = input.boost && this.boostMeter > 1;
-    let targetSpeed = this.stats.maxSpeed;
+    const inOverdrive = this.overdriveTimer > 0;
+    this.boosting = (input.boost && this.boostMeter > 1) || inOverdrive;
+    let targetSpeed = this.stats.maxSpeed * (inOverdrive ? 1.15 : 1);
     if (this.boosting) {
-      targetSpeed *= this.stats.boostPower;
-      this.boostMeter = Math.max(0, this.boostMeter - this.stats.boostDrain * dt);
+      targetSpeed *= inOverdrive ? Math.max(1.35, this.stats.boostPower * 0.92) : this.stats.boostPower;
+      if (inOverdrive) {
+        this.boostMeter = this.maxBoost;
+      } else {
+        this.boostMeter = Math.max(0, this.boostMeter - this.stats.boostDrain * dt);
+      }
     } else {
       this.boostMeter = Math.min(this.maxBoost, this.boostMeter + GAME_CONFIG.BOOST_REGEN * this.boostRegenMult * dt);
     }
@@ -110,51 +135,60 @@ export class Player {
     this.x += this.vx * dt;
     this.y += this.vy * dt;
 
-    // ---- ability timers ----
+    // ---- timers ----
     if (this.abilityCooldownLeft > 0) this.abilityCooldownLeft -= dt;
     if (this.abilityActive > 0) this.abilityActive -= dt;
-    this.abilityReady = this.abilityCooldownLeft <= 0 && this.def.abilityCooldown > 0;
-    if (this.def.abilityCooldown === 0) this.abilityReady = true;
+    if (this.shieldTimer > 0) this.shieldTimer = Math.max(0, this.shieldTimer - dt);
+    if (this.overdriveTimer > 0) this.overdriveTimer = Math.max(0, this.overdriveTimer - dt);
+
+    this.abilityReady = this.abilityCooldownLeft <= 0 && this.abilityCooldownEffective > 0;
+    if (this.abilityCooldownEffective === 0) this.abilityReady = true;
 
     if (this.invuln > 0) this.invuln -= dt;
   }
 
   /** Returns true if ability fired. */
   tryAbility(): boolean {
-    if (!this.alive || !this.abilityReady) return false;
+    if (!this.alive || !this.abilityReady || this.abilityCooldownEffective === 0) return false;
     if (this.def.abilityId === 'surge') {
       this.abilityActive = 3;
-      this.abilityCooldownLeft = this.def.abilityCooldown;
+      this.abilityCooldownLeft = this.abilityCooldownEffective;
       return true;
     }
-    this.abilityCooldownLeft = this.def.abilityCooldown;
+    this.abilityCooldownLeft = this.abilityCooldownEffective;
     return true;
   }
 
-  takeHit(): boolean {
-    if (this.invuln > 0 || !this.alive) return false;
+  /** Absorbs hit via shield if active; returns 'shield' | 'hull' | 'ignored'. */
+  resolveImpact(): 'shield' | 'hull' | 'ignored' {
+    if (this.invuln > 0 || !this.alive) return 'ignored';
+    if (this.shieldTimer > 0) {
+      this.shieldTimer = 0;
+      this.invuln = 1.1;
+      return 'shield';
+    }
     this.health -= 1;
     this.invuln = 1.5;
     if (this.health <= 0) this.alive = false;
-    return true;
+    return 'hull';
   }
 
   draw(ctx: CanvasRenderingContext2D, ox: number, oy: number, time: number, viewW = ctx.canvas.width, viewH = ctx.canvas.height) {
     if (!this.alive) return;
     const sx = this.x - ox;
     const sy = this.y - oy;
-    if (sx < -80 || sx > viewW + 80 || sy < -80 || sy > viewH + 80) return;
+    if (sx < -90 || sx > viewW + 90 || sy < -90 || sy > viewH + 90) return;
 
     const body = this.skin.body || this.def.baseColor;
     const accent = this.skin.accent || this.def.accentColor;
-    const glow = this.skin.glow || this.def.glowColor;
+    const glow = this.overdriveTimer > 0 ? '#ff4d00' : (this.skin.glow || this.def.glowColor);
 
-    // Heat shimmer behind engine (heat distortion illusion)
+    // Heat shimmer behind engine
     if (this.speed > 150) {
       const back = this.angle + Math.PI;
       ctx.save();
       ctx.globalAlpha = 0.18;
-      ctx.strokeStyle = '#ffffff';
+      ctx.strokeStyle = this.overdriveTimer > 0 ? '#ff4d00' : '#ffffff';
       ctx.lineWidth = 3;
       ctx.beginPath();
       for (let i = 0; i < 6; i++) {
@@ -164,6 +198,44 @@ export class Player {
         if (i === 0) ctx.moveTo(bx + wob, by);
         else ctx.lineTo(bx + wob, by);
       }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Active Aegis Shield octagonal barrier
+    if (this.shieldTimer > 0) {
+      const blink = this.shieldTimer < 2 ? (Math.sin(time * 16) > 0 ? 0.35 : 0.9) : 0.85;
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate(time * 1.4);
+      ctx.globalAlpha = blink;
+      ctx.strokeStyle = '#38bdf8';
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.1)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      const r = 27;
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        const px = Math.cos(a) * r;
+        const py = Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Overdrive speed ring
+    if (this.overdriveTimer > 0) {
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.strokeStyle = 'rgba(255, 77, 0, 0.55)';
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.arc(0, 0, 23, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     }
@@ -249,8 +321,12 @@ export class Player {
     ctx.fill();
 
     // engine flame
-    const flameLen = this.boosting ? 16 : 9;
-    ctx.fillStyle = this.boosting ? `rgba(142, 240, 255, ${0.85 * flicker})` : `rgba(255, 170, 60, ${0.7 * flicker})`;
+    const flameLen = this.overdriveTimer > 0 ? 22 : this.boosting ? 16 : 9;
+    ctx.fillStyle = this.overdriveTimer > 0
+      ? `rgba(255, 77, 0, ${0.92 * flicker})`
+      : this.boosting
+        ? `rgba(142, 240, 255, ${0.85 * flicker})`
+        : `rgba(255, 170, 60, ${0.7 * flicker})`;
     ctx.beginPath();
     ctx.moveTo(-14, -2.2);
     ctx.lineTo(-14 - flameLen, 0);
@@ -268,7 +344,7 @@ export class Player {
     // wingtip glow while boosting
     if (this.boosting) {
       ctx.fillStyle = glow;
-      ctx.globalAlpha = 0.5;
+      ctx.globalAlpha = 0.55;
       ctx.beginPath();
       ctx.arc(-16, -22, 2, 0, Math.PI * 2);
       ctx.arc(-16, 22, 2, 0, Math.PI * 2);

@@ -1,4 +1,4 @@
-import { AircraftDef, AchievementDef, SkinDef, UpgradeDef } from './types';
+import { AchievementDef, AircraftDef, ModDef, SkinDef, TacticalModId, UpgradeDef } from './types';
 
 export const GAME_CONFIG = {
   MAX_MISSILES: 100,
@@ -6,24 +6,38 @@ export const GAME_CONFIG = {
   MISSILE_SPAWN_INTERVAL_MIN: 0.32,
   MISSILE_LIFETIME_NORMAL: 10,          // seconds before automatic detonation
   MISSILE_LIFETIME_FAST: 7,
+  MISSILE_LIFETIME_SPLITTER: 8.5,
+  MISSILE_LIFETIME_STEALTH: 9.5,
+  SPLITTER_FUSE_TIME: 4.1,              // seconds before MIRV splits into 3 mini seekers
+  NEAR_MISS_RADIUS: 40,                 // close-shave graze threshold (px)
   FLARE_COUNT: 3,
   FLARE_SPEED: 120,
   FLARE_LIFETIME: 4.5,
   FLARE_COOLDOWN: 3.2,
   FLARE_ATTRACTION_RADIUS: 780,
   DIFFICULTY_RAMP: 0.018,               // per second
-  SALVO_INTERVAL: 40,                    // seconds between salvo events
+  SALVO_INTERVAL: 36,                   // seconds between wave events
   SALVO_SIZE: 5,
+  RECON_SPAWN_INTERVAL: 23,             // seconds between airspace recon objectives
+  RECON_RADIUS: 135,
+  RECON_HOLD_TIME: 3.4,                 // seconds inside sector to secure uplink
+  RECON_LIFETIME: 22,
+  POD_SPAWN_INTERVAL_MIN: 16,           // tactical field pod spawn window
+  POD_SPAWN_INTERVAL_MAX: 25,
+  POD_LIFETIME: 14,
+  SHIELD_DURATION: 12,
+  OVERDRIVE_DURATION: 6,
+  EMP_RADIUS: 420,
   MAX_PARTICLES: 900,
   PLAYER_RADIUS: 12,
   COIN_MAGNET_RADIUS: 140,
   COIN_LIFETIME: 9,
-  PICKUP_CHANCE: 0.32,
-  HEALTH_PICKUP_LIFETIME: 12,            // seconds before a health pickup fades
-  HEALTH_SPAWN_INTERVAL_MIN: 22,         // rare timed spawn window
+  PICKUP_CHANCE: 0.34,
+  HEALTH_PICKUP_LIFETIME: 12,           // seconds before a health pickup fades
+  HEALTH_SPAWN_INTERVAL_MIN: 22,        // rare timed spawn window
   HEALTH_SPAWN_INTERVAL_MAX: 38,
-  HEALTH_DROP_CHANCE: 0.025,             // rare chance from destroyed missiles
-  BOOST_REGEN: 14,                       // per second
+  HEALTH_DROP_CHANCE: 0.025,            // rare chance from destroyed missiles
+  BOOST_REGEN: 14,                      // per second
 };
 
 export const AIRCRAFT: AircraftDef[] = [
@@ -172,6 +186,48 @@ export const UPGRADE_MAP: Record<string, UpgradeDef> = Object.fromEntries(
   UPGRADES.map((u) => [u.id, u])
 );
 
+export const MODS: ModDef[] = [
+  {
+    id: 'wingtip_dynamo',
+    name: 'Wingtip Dynamo',
+    slot: 'MOD-01',
+    desc: 'Near-misses restore +28 boost and award +3 bonus coins.',
+    cost: 0,
+  },
+  {
+    id: 'reactive_hull',
+    name: 'Reactive Hull',
+    slot: 'MOD-02',
+    desc: 'Taking hull damage triggers a 340px shockwave that clears nearby missiles.',
+    cost: 450,
+  },
+  {
+    id: 'cryo_flares',
+    name: 'IR Decoy Array',
+    slot: 'MOD-03',
+    desc: 'Flare cooldown shortened to 2.2s and lure range expanded to 1,050px.',
+    cost: 650,
+  },
+  {
+    id: 'recon_uplink',
+    name: 'Recon Transponder',
+    slot: 'MOD-04',
+    desc: 'Pickup magnet range doubled to 280px and Recon Sectors capture in 2.3s.',
+    cost: 850,
+  },
+  {
+    id: 'overclock_core',
+    name: 'Flux Overclock',
+    slot: 'MOD-05',
+    desc: 'Special ability cooldown multiplied by 0.75x and Shield/Overdrive last +3s.',
+    cost: 1100,
+  },
+];
+
+export const MOD_MAP: Record<TacticalModId, ModDef> = Object.fromEntries(
+  MODS.map((m) => [m.id, m])
+) as Record<TacticalModId, ModDef>;
+
 export const SKINS: SkinDef[] = [
   { id: 'default', name: 'Squadron Standard', body: '', accent: '', glow: '', cost: 0 },
   { id: 'desert', name: 'Desert Storm', body: '#d8b37a', accent: '#8a5a2b', glow: '#ffd166', cost: 350 },
@@ -195,6 +251,10 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'veteran', name: 'Veteran Pilot', desc: 'Play 10 missions total', icon: 'V', check: (s) => s.missionsPlayed >= 10 },
   { id: 'collector', name: 'Collector', desc: 'Unlock 3 aircraft', icon: 'K', check: (s) => s.unlockedAircraft >= 3 },
   { id: 'maxed', name: 'Master Engineer', desc: 'Max out any upgrade', icon: 'M', check: (s) => s.maxUpgradeLevel >= 5 },
+  { id: 'daredevil', name: 'Razor Wing', desc: 'Pull off 8 near-misses in one sortie', icon: 'N', check: (s) => s.nearMisses >= 8 },
+  { id: 'recon_ace', name: 'Sector Control', desc: 'Secure 2 Recon Sectors in one sortie', icon: 'S', check: (s) => s.reconCompleted >= 2 },
+  { id: 'contract_pro', name: 'Squadron Ops', desc: 'Complete 5 Sortie Directives', icon: 'D', check: (s) => s.directivesCompleted >= 5 },
+  { id: 'officer', name: 'Wing Commander', desc: 'Reach Pilot Rank 4', icon: 'O', check: (s) => s.rankLevel >= 4 },
 ];
 
 // Mission length for TIME mode (seconds)

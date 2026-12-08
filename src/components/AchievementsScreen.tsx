@@ -37,9 +37,9 @@ export const AchievementsScreen: React.FC<Props> = ({ userData, onBack }) => {
 
       <div className="safe-body flex-1 overflow-y-auto pt-5">
         <div className="max-w-3xl mx-auto space-y-5">
-          {/* 4-Cell Brutalist Career Ledger */}
+          {/* 6-Cell Brutalist Career Ledger */}
           <section aria-label="Career statistics" className="panel">
-            <dl className="grid grid-cols-2 sm:grid-cols-4 bg-[#2e2e38] gap-[2px] font-mono">
+            <dl className="grid grid-cols-2 sm:grid-cols-3 bg-[#2e2e38] gap-[2px] font-mono">
               <div className="bg-[#0e0e12] p-4">
                 <dt className="text-xs text-fog">Best score</dt>
                 <dd className="text-xl font-bold text-bone mt-1">
@@ -59,6 +59,18 @@ export const AchievementsScreen: React.FC<Props> = ({ userData, onBack }) => {
                 </dd>
               </div>
               <div className="bg-[#0e0e12] p-4">
+                <dt className="text-xs text-fog">Near-misses</dt>
+                <dd className="text-xl font-bold text-bone mt-1">
+                  {userData.totalNearMisses.toLocaleString()}
+                </dd>
+              </div>
+              <div className="bg-[#0e0e12] p-4">
+                <dt className="text-xs text-fog">Recon sectors</dt>
+                <dd className="text-xl font-bold text-bone mt-1">
+                  {userData.totalReconSectors.toLocaleString()}
+                </dd>
+              </div>
+              <div className="bg-[#0e0e12] p-4">
                 <dt className="text-xs text-fog">Sorties</dt>
                 <dd className="text-xl font-bold text-bone mt-1">
                   {userData.missionsPlayed.toLocaleString()}
@@ -68,7 +80,7 @@ export const AchievementsScreen: React.FC<Props> = ({ userData, onBack }) => {
 
             <div className="p-4 border-t-2 border-[#2e2e38] space-y-2">
               <div className="flex items-center justify-between text-xs font-mono">
-                <span className="text-fog">Completion</span>
+                <span className="text-fog">Medal completion</span>
                 <span className="text-bone font-bold">{progressPct}%</span>
               </div>
               <div className="h-2.5 bg-[#16161d] border border-[#2e2e38]">

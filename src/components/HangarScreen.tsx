@@ -1,26 +1,30 @@
 import React, { useState } from 'react';
 import { ArrowLeft, Check, Lock } from 'lucide-react';
-import { AIRCRAFT, SKIN_MAP, SKINS, UPGRADES } from '../game/constants';
+import { AIRCRAFT, MOD_MAP, MODS, SKIN_MAP, SKINS, UPGRADES } from '../game/constants';
 import { upgradeCost } from '../game/storage';
-import { UserData } from '../game/types';
+import { TacticalModId, UserData } from '../game/types';
 import { AircraftIcon } from './AircraftIcon';
 
 interface Props {
   userData: UserData;
   onSelectAircraft: (id: string) => void;
   onUnlockAircraft: (id: string) => void;
+  onSelectMod: (id: TacticalModId) => void;
+  onUnlockMod: (id: TacticalModId) => void;
   onSelectSkin: (id: string) => void;
   onUnlockSkin: (id: string) => void;
   onUpgrade: (id: string) => void;
   onBack: () => void;
 }
 
-type HangarTab = 'aircraft' | 'upgrades' | 'skins';
+type HangarTab = 'aircraft' | 'upgrades' | 'mods' | 'skins';
 
 export const HangarScreen: React.FC<Props> = ({
   userData,
   onSelectAircraft,
   onUnlockAircraft,
+  onSelectMod,
+  onUnlockMod,
   onSelectSkin,
   onUnlockSkin,
   onUpgrade,
@@ -29,6 +33,7 @@ export const HangarScreen: React.FC<Props> = ({
   const [tab, setTab] = useState<HangarTab>('aircraft');
   const selected = AIRCRAFT.find((a) => a.id === userData.selectedAircraft) || AIRCRAFT[0];
   const selectedSkin = SKIN_MAP[userData.selectedSkin] || SKIN_MAP.default;
+  const selectedMod = MOD_MAP[userData.selectedMod] || MOD_MAP.wingtip_dynamo;
 
   const effSpeed = Math.round(
     selected.maxSpeed *
@@ -68,7 +73,7 @@ export const HangarScreen: React.FC<Props> = ({
             <div className="p-4 flex items-center justify-between gap-4">
               <div className="min-w-0">
                 <div className="font-mono text-xs text-fog">
-                  {selected.tag} // {selectedSkin.name}
+                  {selected.tag} // {selectedSkin.name} // {selectedMod.name}
                 </div>
                 <h2 className="font-display text-2xl font-bold text-bone mt-0.5">
                   {selected.name}
@@ -107,16 +112,17 @@ export const HangarScreen: React.FC<Props> = ({
             </dl>
           </section>
 
-          {/* 3-Cell Shared-Border Brutalist Tab Bar */}
+          {/* 4-Cell Shared-Border Brutalist Tab Bar */}
           <div
             role="tablist"
             aria-label="Hangar sections"
-            className="grid grid-cols-3 bg-[#2e2e38] border-2 border-[#2e2e38] gap-[2px]"
+            className="grid grid-cols-2 sm:grid-cols-4 bg-[#2e2e38] border-2 border-[#2e2e38] gap-[2px]"
           >
             {(
               [
                 { id: 'aircraft', label: `Jets (${userData.unlockedAircraft.length}/${AIRCRAFT.length})` },
                 { id: 'upgrades', label: 'Upgrades' },
+                { id: 'mods', label: `Mods (${userData.unlockedMods.length}/${MODS.length})` },
                 { id: 'skins', label: `Liveries (${userData.unlockedSkins.length}/${SKINS.length})` },
               ] as const
             ).map((t) => {
@@ -272,7 +278,70 @@ export const HangarScreen: React.FC<Props> = ({
             </section>
           )}
 
-          {/* Tab 3: Liveries */}
+          {/* Tab 3: Tactical Tech Modules */}
+          {tab === 'mods' && (
+            <section aria-label="Tactical tech modules" className="bg-[#2e2e38] border-2 border-[#2e2e38] grid gap-[2px]">
+              {MODS.map((mod) => {
+                const unlocked = userData.unlockedMods.includes(mod.id);
+                const isSel = mod.id === userData.selectedMod;
+                const canAfford = userData.coins >= mod.cost;
+                return (
+                  <div
+                    key={mod.id}
+                    className={`p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+                      isSel
+                        ? 'bg-[#14141b] border-l-4 border-l-[#ff4d00]'
+                        : 'bg-[#0e0e12]'
+                    }`}
+                  >
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono text-xs text-[#ff4d00] font-bold">
+                          {mod.slot}
+                        </span>
+                        <span className="font-display font-bold text-base text-bone">
+                          {mod.name}
+                        </span>
+                      </div>
+                      <p className="text-xs text-ash leading-relaxed">{mod.desc}</p>
+                    </div>
+
+                    <div className="flex-shrink-0">
+                      {unlocked ? (
+                        <button
+                          type="button"
+                          onClick={() => onSelectMod(mod.id)}
+                          disabled={isSel}
+                          className={`min-h-[44px] w-full sm:w-auto px-4 py-2 text-xs inline-flex items-center justify-center gap-1.5 ${
+                            isSel ? 'badge badge-ice cursor-default' : 'btn-action'
+                          }`}
+                        >
+                          {isSel && <Check className="w-3.5 h-3.5" />}
+                          <span>{isSel ? 'Active' : 'Equip'}</span>
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => onUnlockMod(mod.id)}
+                          disabled={!canAfford}
+                          className={`min-h-[44px] w-full sm:w-auto px-4 py-2 text-xs inline-flex items-center justify-center gap-1.5 font-mono ${
+                            canAfford
+                              ? 'btn-primary'
+                              : 'bg-[#0b0b0f] border-2 border-[#262630] text-fog cursor-not-allowed'
+                          }`}
+                        >
+                          <Lock className="w-3.5 h-3.5" />
+                          <span>&#x20b9; {mod.cost.toLocaleString()}</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </section>
+          )}
+
+          {/* Tab 4: Liveries */}
           {tab === 'skins' && (
             <section
               aria-label="Squadron liveries"
