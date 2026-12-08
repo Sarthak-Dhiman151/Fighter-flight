@@ -57,15 +57,6 @@ Six unlockable aircraft, each with its own handling, armor and special ability:
 - Always-visible **Fixed Analog Flight Stick** on one side with compass bezel & spring-centered puck, and an ergonomic radial **Action Deck** (**Boost** with live fuel ring, **Flare**, **Aircraft Special Ability**, and **Airbrake**) on the opposite side (left/right mirrorable in **Config**).
 - Native tactile haptics for hits, flares, abilities, near-misses, and chain explosions.
 
-## Tech stack
-
-- [React](https://react.dev/) 19 and TypeScript
-- [Vite](https://vite.dev/) 7 (with `vite-plugin-singlefile` and bundled offline `Orbitron` / `Rajdhani` fonts)
-- [Tailwind CSS](https://tailwindcss.com/) 4
-- [Capacitor](https://capacitorjs.com/) 9 (`@capacitor/android`, `@capacitor/app`, `@capacitor/haptics`, `@capacitor/preferences`, `@capacitor/status-bar`)
-- HTML5 Canvas for the game engine
-- Web Audio API for procedural sound
-- [Lucide](https://lucide.dev/) icons
 
 ## Project structure
 
@@ -82,27 +73,7 @@ src/
     └── storage.ts       # Save data
 ```
 
-## Development & Deployment
 
-```bash
-npm ci
-npm run dev      # Start local dev server
-npm run build    # Build production bundle into dist/
-npm run preview  # Preview production build locally
-```
-
-### GitHub Pages
-Deployment is automated via [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). In your repository settings (**Settings → Pages → Build and deployment → Source**), select **GitHub Actions** so pushes to `main` build and publish `dist/`.
-
-### Android App (Capacitor)
-An installable `Akash-Rakshak-debug.apk` is built automatically on every push, PR, and `v*` tag via [`.github/workflows/android.yml`](.github/workflows/android.yml) (downloadable under the workflow run's **Artifacts** section).
-
-To build locally with Android Studio / JDK 21:
-```bash
-npm run cap:sync     # Build web bundle and sync into android/
-npm run cap:open     # Open native project in Android Studio
-npm run android:apk  # Build android/app/build/outputs/apk/debug/app-debug.apk via Gradle
-```
 
 ## Disclaimer
 
