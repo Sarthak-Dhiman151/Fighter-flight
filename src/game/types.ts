@@ -1,8 +1,48 @@
 // Shared type definitions for Akash Rakshak
 
 export type GameMode = 'ENDLESS' | 'TIME' | 'HARDCORE' | 'TRAINING';
-export type Screen = 'menu' | 'hangar' | 'game' | 'achievements' | 'settings';
+export type Screen = 'menu' | 'ops' | 'hangar' | 'game' | 'achievements' | 'settings';
 export type JoystickSide = 'left' | 'right';
+
+export type TacticalModId =
+  | 'wingtip_dynamo'
+  | 'reactive_hull'
+  | 'cryo_flares'
+  | 'recon_uplink'
+  | 'overclock_core';
+
+export interface ModDef {
+  id: TacticalModId;
+  name: string;
+  slot: string;
+  desc: string;
+  cost: number;
+}
+
+export type DirectiveMetric =
+  | 'run_chain'
+  | 'run_near_miss'
+  | 'run_recon'
+  | 'run_survive'
+  | 'run_no_hit_time'
+  | 'run_hardcore_score'
+  | 'total_kills'
+  | 'total_flares'
+  | 'total_pods'
+  | 'total_coins'
+  | 'total_recon';
+
+export interface ActiveDirective {
+  id: string;
+  templateId: string;
+  title: string;
+  desc: string;
+  metric: DirectiveMetric;
+  target: number;
+  progress: number;
+  rewardCoins: number;
+  rewardXp: number;
+}
 
 export interface AircraftDef {
   id: string;
@@ -62,23 +102,37 @@ export interface RunStats {
   missionsPlayed: number;    // lifetime missions
   unlockedAircraft: number;  // aircraft unlocked
   maxUpgradeLevel: number;   // highest upgrade level owned
+  nearMisses: number;        // near misses this run
+  reconCompleted: number;    // recon sectors secured this run
+  directivesCompleted: number; // lifetime directives completed
+  rankLevel: number;         // current pilot rank level
 }
 
 export interface UserData {
   version: number;
   coins: number;
+  xp: number;
   bestScore: number;
   bestTime: number;
   totalKills: number;
   totalCoins: number;
+  totalNearMisses: number;
+  totalReconSectors: number;
+  directivesCompleted: number;
   missionsPlayed: number;
   bestPerMode: Record<GameMode, number>;
   unlockedAircraft: string[];
   selectedAircraft: string;
   upgrades: Record<string, number>;
+  unlockedMods: TacticalModId[];
+  selectedMod: TacticalModId;
   unlockedSkins: string[];
   selectedSkin: string;
   unlockedAchievements: string[];
+  directives: ActiveDirective[];
+  lastSupplyDate: string;
+  supplyStreak: number;
+  lastFreeRerollDate: string;
   settings: {
     sfxVolume: number;
     musicVolume: number;

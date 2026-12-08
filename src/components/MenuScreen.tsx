@@ -7,7 +7,8 @@ import {
   SlidersHorizontal,
   X,
 } from 'lucide-react';
-import { ACHIEVEMENTS, AIRCRAFT, AIRCRAFT_MAP, SKINS, UPGRADES } from '../game/constants';
+import { ACHIEVEMENTS, AIRCRAFT, AIRCRAFT_MAP, MOD_MAP, MODS, SKINS, UPGRADES } from '../game/constants';
+import { canClaimDailySupply, getRankInfo } from '../game/progression';
 import { upgradeCost } from '../game/storage';
 import { GameMode, UserData } from '../game/types';
 import { audio } from '../game/audio';
@@ -20,6 +21,7 @@ interface Props {
   onModeChange: (m: GameMode) => void;
   onSelectAircraft: (id: string) => void;
   onPlay: () => void;
+  onOps: () => void;
   onHangar: () => void;
   onAchievements: () => void;
   onSettings: () => void;
@@ -32,7 +34,7 @@ const MODES: { id: GameMode; name: string; sub: string }[] = [
   { id: 'TRAINING', name: 'Training', sub: 'No damage' },
 ];
 
-function countAffordableHangarItems(userData: UserData): number {
+export function countAffordableHangarItems(userData: UserData): number {
   let count = 0;
   for (const u of UPGRADES) {
     const lvl = userData.upgrades[u.id] || 0;
@@ -40,6 +42,9 @@ function countAffordableHangarItems(userData: UserData): number {
   }
   for (const a of AIRCRAFT) {
     if (!userData.unlockedAircraft.includes(a.id) && userData.coins >= a.cost) count++;
+  }
+  for (const m of MODS) {
+    if (!userData.unlockedMods.includes(m.id) && userData.coins >= m.cost) count++;
   }
   for (const s of SKINS) {
     if (!userData.unlockedSkins.includes(s.id) && userData.coins >= s.cost) count++;
@@ -53,6 +58,7 @@ export const MenuScreen: React.FC<Props> = ({
   onModeChange,
   onSelectAircraft,
   onPlay,
+  onOps,
   onHangar,
   onAchievements,
   onSettings,
@@ -60,6 +66,9 @@ export const MenuScreen: React.FC<Props> = ({
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   const def = AIRCRAFT_MAP[userData.selectedAircraft] || AIRCRAFT_MAP.tejas;
+  const modDef = MOD_MAP[userData.selectedMod] || MOD_MAP.wingtip_dynamo;
+  const rank = getRankInfo(userData.xp);
+  const supplyReady = canClaimDailySupply(userData.lastSupplyDate);
   const activeMode = MODES.find((m) => m.id === mode) || MODES[0];
 
   const unlockedList = useMemo(
@@ -113,7 +122,7 @@ export const MenuScreen: React.FC<Props> = ({
         <div className="min-h-full w-full max-w-xl mx-auto flex flex-col justify-between gap-6 py-1">
           {/* Top Bar */}
           <header className="flex items-center justify-between gap-3 border-b-2 border-[#2e2e38] pb-3">
-            <div className="flex items-center gap-3 font-mono text-xs">
+            <div className="flex items-center gap-2.5 font-mono text-xs min-w-0">
               <span
                 aria-hidden="true"
                 className="inline-flex h-4 w-3 overflow-hidden flex-col border border-white/20 flex-shrink-0"
@@ -122,14 +131,18 @@ export const MenuScreen: React.FC<Props> = ({
                 <span className="flex-1 bg-white" />
                 <span className="flex-1 bg-[#138808]" />
               </span>
-              <span className="text-bone font-bold">&#x20b9; {userData.coins.toLocaleString()}</span>
+              <span className="text-[#ff4d00] font-bold flex-shrink-0">
+                {rank.code}
+              </span>
               <span className="text-[#2e2e38]" aria-hidden="true">/</span>
-              <span className="text-fog">
+              <span className="text-bone font-bold flex-shrink-0">&#x20b9; {userData.coins.toLocaleString()}</span>
+              <span className="text-[#2e2e38] hidden sm:inline" aria-hidden="true">/</span>
+              <span className="text-fog hidden sm:inline truncate">
                 HI <strong className="text-bone">{userData.bestScore.toLocaleString()}</strong>
               </span>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-shrink-0">
               <button
                 type="button"
                 onClick={openBriefing}
@@ -169,7 +182,9 @@ export const MenuScreen: React.FC<Props> = ({
               className="panel px-4 py-3 flex items-center justify-between gap-3"
             >
               <div className="min-w-0">
-                <div className="font-mono text-xs text-fog">{def.tag}</div>
+                <div className="font-mono text-xs text-fog truncate">
+                  {def.tag} // {modDef.name}
+                </div>
                 <div className="font-display text-2xl font-bold text-bone leading-tight truncate">
                   {def.name}
                 </div>
@@ -238,7 +253,7 @@ export const MenuScreen: React.FC<Props> = ({
               })}
             </div>
 
-            {/* Primary Launch Block + 2-Cell Navigation */}
+            {/* Primary Launch Block + 3-Cell Navigation */}
             <div className="space-y-3 pt-1">
               <button
                 type="button"
@@ -252,11 +267,26 @@ export const MenuScreen: React.FC<Props> = ({
                 </span>
               </button>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-3 gap-2.5">
+                <button
+                  type="button"
+                  onClick={onOps}
+                  className="btn-ghost min-h-[48px] px-3 py-2.5 flex items-center justify-between gap-1.5 text-sm"
+                >
+                  <span>Ops</span>
+                  {supplyReady ? (
+                    <span className="badge badge-amber">!</span>
+                  ) : (
+                    <span className="font-mono text-xs text-fog">
+                      LV{rank.level}
+                    </span>
+                  )}
+                </button>
+
                 <button
                   type="button"
                   onClick={onHangar}
-                  className="btn-action min-h-[48px] px-4 py-2.5 flex items-center justify-between text-sm"
+                  className="btn-action min-h-[48px] px-3 py-2.5 flex items-center justify-between gap-1.5 text-sm"
                 >
                   <span>Hangar</span>
                   {affordableCount > 0 ? (
@@ -271,7 +301,7 @@ export const MenuScreen: React.FC<Props> = ({
                 <button
                   type="button"
                   onClick={onAchievements}
-                  className="btn-ghost min-h-[48px] px-4 py-2.5 flex items-center justify-between text-sm"
+                  className="btn-ghost min-h-[48px] px-3 py-2.5 flex items-center justify-between gap-1.5 text-sm"
                 >
                   <span>Records</span>
                   <span className="font-mono text-xs text-fog">
@@ -290,7 +320,7 @@ export const MenuScreen: React.FC<Props> = ({
         </div>
       </div>
 
-      {/* Brutalist Flight Controls Dialog */}
+      {/* Brutalist Flight Controls & Systems Dialog */}
       <dialog
         ref={dialogRef}
         className="flight-dialog"
@@ -302,7 +332,7 @@ export const MenuScreen: React.FC<Props> = ({
         <div className="p-5 space-y-4">
           <div className="flex items-center justify-between border-b-2 border-[#2e2e38] pb-3">
             <h2 id="briefing-title" className="font-display text-lg font-bold text-bone">
-              Controls &amp; rules
+              Controls &amp; systems
             </h2>
             <button
               type="button"
@@ -314,9 +344,14 @@ export const MenuScreen: React.FC<Props> = ({
             </button>
           </div>
 
-          <p className="text-xs sm:text-sm text-ash leading-relaxed border-l-4 border-[#ff4d00] pl-3">
-            Turn sharply so pursuing missiles collide mid-air. Missile collisions trigger chain blasts for bonus points without damaging your aircraft.
-          </p>
+          <div className="space-y-2 text-xs text-ash leading-relaxed border-l-4 border-[#ff4d00] pl-3">
+            <p>
+              <strong className="text-bone">Chain blasts &amp; Near-Misses:</strong> Lure missiles into each other for chain explosions, or skim past missiles at close range to recharge boost.
+            </p>
+            <p>
+              <strong className="text-bone">Recon Sectors &amp; Pods:</strong> Hold inside green Recon perimeters for supply payouts, and grab Shield (S), EMP (E), and Overdrive (O) pods.
+            </p>
+          </div>
 
           <div className="grid sm:grid-cols-2 bg-[#2e2e38] border-2 border-[#2e2e38] gap-[2px] text-xs">
             <div className="bg-[#0e0e12] p-3.5 space-y-1.5">

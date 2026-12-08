@@ -164,6 +164,32 @@ class AudioEngine {
     this.tone(1240, 0.07, 0.18, 'square', undefined, 0.08);
   }
 
+  graze() {
+    if (!this.allow('graze', 90)) return;
+    this.noise(0.16, 2600, 0.16, 'bandpass', 900);
+    this.tone(1120, 0.11, 0.18, 'triangle', 1680);
+  }
+
+  emp() {
+    if (!this.allow('emp', 180)) return;
+    this.noise(0.45, 2200, 0.32, 'bandpass', 220);
+    this.tone(480, 0.38, 0.3, 'sawtooth', 75);
+    this.tone(960, 0.18, 0.2, 'sine', 240);
+  }
+
+  shieldBreak() {
+    if (!this.allow('shieldBreak', 150)) return;
+    this.noise(0.32, 1800, 0.3, 'highpass', 400);
+    this.tone(740, 0.22, 0.28, 'triangle', 190);
+  }
+
+  sectorSecured() {
+    if (!this.allow('sectorSecured', 220)) return;
+    this.tone(587.33, 0.1, 0.22, 'triangle');
+    this.tone(783.99, 0.12, 0.24, 'triangle', undefined, 0.09);
+    this.tone(1174.66, 0.24, 0.26, 'triangle', undefined, 0.18);
+  }
+
   coin() {
     if (!this.allow('coin', 55)) return;
     this.tone(980, 0.08, 0.2, 'sine');
